@@ -314,6 +314,24 @@
     }
   });
 
+  // Match the book and Rattle Shed. Split before decoding so + and encoded & stay in the proof.
+  function loadProof() {
+    const hash = location.hash;
+    if (!hash.startsWith("#proof=")) return;
+    if (busy) {
+      drop();
+      idle();
+    }
+    hide();
+    const encoded = hash.length <= 8000 ? hash.slice(7).split("&", 1)[0] : "";
+    try {
+      source.value = decodeURIComponent(encoded);
+    } catch {
+      source.value = "";
+    }
+    say(source.value ? "Shared proof loaded. Press Check." : "Invalid or empty proof link.");
+  }
+
   const list = $("examples");
   for (const example of EXAMPLES) {
     const item = document.createElement("li");
@@ -334,4 +352,6 @@
   }
   window.addEventListener("hashchange", () => { if (!busy) fromAddress(); });
   if (!fromAddress()) choose(EXAMPLES[0], false, true);
+  window.addEventListener("hashchange", () => loadProof());
+  loadProof();
 })();
