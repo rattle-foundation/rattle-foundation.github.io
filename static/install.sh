@@ -42,18 +42,32 @@ Options:
 Without options it installs the current release. Run it again later to update: the old
 version stays, and the last line says how to go back.
 
-Needs Linux on x86-64 with AVX2, Python 3.11 or newer, curl or wget, and tar.
+Needs Linux on x86-64 with AVX2, Python 3.11 or newer, curl or GNU Wget, and tar.
 Files go to ~/.rattle (set RATTLE_HOME to use another folder).
 EOF
 }
 
+# Which program downloads. curl checks certificates by default. wget only if it is GNU Wget, which does too:
+# some builds of BusyBox's wget do not, nothing tells them apart, and then the checksum that comes over
+# the same connection would prove nothing. Nothing is downloaded before this has answered.
+pick_fetcher() {
+    if have curl; then FETCHER=curl; return 0; fi
+    if have wget; then
+        case $(wget --version 2>&1 | head -n 1) in
+            "GNU Wget"*) FETCHER=wget; return 0 ;;
+        esac
+        die "this system has no curl, and its wget may not check certificates, so nothing was downloaded: install curl (apk add curl, or apt-get install curl) or GNU Wget (apk add wget, or apt-get install wget) and run this again."
+    fi
+    die "this needs curl or GNU Wget, and neither is installed, so nothing was downloaded."
+}
+
 fetch_text() { # URL
-    if have curl; then curl -fsSL --retry 2 "$1" 2>/dev/null
+    if [ "$FETCHER" = curl ]; then curl -fsSL --retry 2 "$1" 2>/dev/null
     else wget -qO- "$1" 2>/dev/null; fi
 }
 
 fetch_file() { # URL DESTINATION
-    if have curl; then
+    if [ "$FETCHER" = curl ]; then
         if [ -t 2 ]; then curl -fL --retry 3 -# -o "$2" "$1"
         else curl -fsSL --retry 3 -o "$2" "$1"; fi
     else
@@ -276,7 +290,7 @@ main() {
         *) version=v$version ;;
     esac
 
-    have curl || have wget || die "this needs curl or wget, and neither is installed"
+    pick_fetcher
     have tar || die "this needs tar, and it is not installed"
     sha256_of /dev/null >/dev/null 2>&1 || die "this needs sha256sum, shasum or openssl, and none is installed"
     if ! python_ok; then
