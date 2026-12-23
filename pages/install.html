@@ -21,7 +21,7 @@ cargo-rattle new hello
 cd hello
 cargo-rattle run
 cargo-rattle prove</code></pre>
-<p>The first line lets this terminal find Rattle; new ones do by themselves. <code>run</code> starts the program and proves nothing, <code>prove</code> proves what its contract says. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> of your own takes about fifteen minutes from here.</p>
+<p>The first line lets this terminal find Rattle; new ones do by themselves. <code>run</code> starts the program and proves nothing, <code>prove</code> proves what its contract says. <a href="{{repo}}/blob/{{tag}}/rattle/docs/FIRST-PROOF.md">Your first proof</a> of your own takes about fifteen minutes from here. After it, <a href="https://proofsallthewaydown.com/">Proofs All the Way Down</a> by Justin Leitgeb is an independent book with exercises and solutions.</p>
 <p>Or with <a href="https://brew.sh">Homebrew</a>, which brings a Python of its own:</p>
 <pre class="line" tabindex="0"><code>brew install rattle-foundation/tap/rattle</code></pre>
 </div>
@@ -32,7 +32,7 @@ cargo-rattle prove</code></pre>
 <div class="body">
 <p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>%USERPROFILE%\.rattle</code>, and adds that folder to your user PATH. It needs no administrator. <a href="/install.ps1">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>irm {{url}}/install.ps1 | iex</code></pre>
-<p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet: <code>cargo-rattle prove</code> needs Linux. Whether the Linux package works in WSL 2 has not been tried.</p>
+<p>In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {{windows_size}}. Programs compile and run on Windows, but nothing can be proved there yet: <code>cargo-rattle prove</code> needs Linux. In WSL, take the Linux package: a contributor builds programs and the compiler itself there. The install script and a proof haven’t been tried in WSL yet.</p>
 <p>The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
 <p>Or with <a href="https://scoop.sh">Scoop</a>. If your Python is from Scoop too, the install prints one more line to run:</p>
 <pre tabindex="0"><code>scoop bucket add rattle https://github.com/rattle-foundation/scoop-bucket
