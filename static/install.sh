@@ -95,7 +95,9 @@ python_ok() {
 }
 
 cleanup() {
-    [ -n "${TMP:-}" ] && [ -d "$TMP" ] && rm -rf "$TMP"
+    # Only the folder that this very run made, by its whole name. main empties both variables first, so neither can
+    # come from the environment. (Until 23 December 2026 this was TMP, which many people have set to a folder of theirs.)
+    if [ -n "${BASE:-}" ] && [ "${STAGE:-}" = "$BASE/.tmp-$$" ]; then rm -rf "$STAGE"; fi
     # A run that stopped before it installed anything leaves no folders behind.
     if [ -n "${BASE:-}" ]; then rmdir "$BASE" 2>/dev/null; fi
     # shellcheck disable=SC2012 # only the names are counted
@@ -234,6 +236,7 @@ check_system() {
 
 main() {
     set -u
+    STAGE="" BASE="" RELEASE_JSON="" SUMS="" CHANGED_FILES=""
     SITE=${RATTLE_SITE:-$SITE_DEFAULT}
     version="" uninstall=0 modify_path=1
     while [ $# -gt 0 ]; do
@@ -382,14 +385,14 @@ main() {
             fi
         fi
 
-        TMP=$base/.tmp-$$
-        rm -rf "$TMP"
-        mkdir "$TMP" || die "cannot create $TMP"
+        STAGE=$base/.tmp-$$
+        rm -rf "$STAGE"
+        mkdir "$STAGE" || die "cannot create $STAGE"
 
         say "Downloading Rattle $name ($tag), $(human "${bytes:-0}")"
-        fetch_file "$dl/$tag/$file" "$TMP/$file" || die "the download failed. Nothing was installed."
+        fetch_file "$dl/$tag/$file" "$STAGE/$file" || die "the download failed. Nothing was installed."
 
-        got=$(sha256_of "$TMP/$file")
+        got=$(sha256_of "$STAGE/$file")
         if [ "$got" != "$want" ] || [ "$got" != "$sums_hash" ]; then
             err "the checksum of the download is wrong, so nothing was unpacked."
             err "  downloaded: $got"
@@ -399,21 +402,21 @@ main() {
         say "Checksum ok."
 
         say "Unpacking"
-        mkdir "$TMP/x"
+        mkdir "$STAGE/x"
         if [ "$unpack" = python ]; then
-            (cd "$TMP/x" && python3 -c 'import sys, tarfile
+            (cd "$STAGE/x" && python3 -c 'import sys, tarfile
 t = tarfile.open(sys.argv[1])
-t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))' "$TMP/$file")
+t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))' "$STAGE/$file")
         else
-            (cd "$TMP/x" && "$unpack" -dc "$TMP/$file" | tar xf -)
+            (cd "$STAGE/x" && "$unpack" -dc "$STAGE/$file" | tar xf -)
         fi
         # shellcheck disable=SC2181 # the two branches above end in the status that matters
         if [ $? -ne 0 ]; then
             die "the archive could not be unpacked. Nothing was installed."
         fi
-        rm -f "$TMP/$file"
-        top=$TMP/x
-        set -- "$TMP"/x/*
+        rm -f "$STAGE/$file"
+        top=$STAGE/x
+        set -- "$STAGE"/x/*
         if [ $# = 1 ] && [ -d "$1" ]; then top=$1; fi
         [ -e "$top/cargo-rattle" ] || die "the archive does not hold cargo-rattle. Nothing was installed."
         mv "$top" "$base/$tag" || die "could not move the new version into place. Nothing was installed."
