@@ -87,11 +87,15 @@ for name in re.findall(r"url\(([^)]+)\)", (OUT / "style.css").read_text(encoding
 
 if "--links" in sys.argv:
     for it in sorted(outside):
-        try:
-            request = urllib.request.Request(it, method="HEAD", headers={"User-Agent": "Mozilla/5.0 (link check)"})
-            status = urllib.request.urlopen(request, timeout=30).status
-        except Exception as e:
-            status = getattr(e, "code", e)
+        # Some sites answer HEAD with 404 for a page that is there, such as the Marketplace of VS Code, so ask once more with GET.
+        for method in ("HEAD", "GET"):
+            try:
+                request = urllib.request.Request(it, method=method, headers={"User-Agent": "Mozilla/5.0 (link check)"})
+                status = urllib.request.urlopen(request, timeout=30).status
+            except Exception as e:
+                status = getattr(e, "code", e)
+            if status == 200:
+                break
         print(status, it)
         if status != 200:
             errors.append(f"{status}: {it}")
