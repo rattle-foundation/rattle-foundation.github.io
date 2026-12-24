@@ -177,6 +177,17 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   await page.context().close();
 }
 
+// 9. proofs that need the checker's stack: `grind_qf` on 32-bit numbers. The right one ended in a limit when the budget was 900 KiB.
+{
+  const page = await open();
+  const answer = async (text) => { await put(page, text); await page.click("#check"); await page.waitForFunction(() => !document.getElementById("check").disabled, null, { timeout: 180000 }); return shown(page); };
+  const fact = (sum) => `from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌, ◌^◌\n\nfits : (a b : ℕ) → a ≤ b → a < 2 ^ 32 → b < 2 ^ 32 → ${sum} < 2 ^ 32\nfits = grind_qf\n`;
+  ok(await answer(fact("a + (b - a) / 2")) === "Accepted.", "a right fact about 32-bit numbers is accepted");
+  ok(await answer(fact("a + b")) === "Refused.", "a wrong fact about 32-bit numbers is refused");
+  ok(/`a` = `\d+`, `b` = `\d+`/.test(await page.textContent("#said")), "and the checker names numbers for which it fails");
+  await page.context().close();
+}
+
 await browser.close();
 server.close();
 console.log(failures.length ? `${failures.length} FAILED` : "all passed");

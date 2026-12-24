@@ -75,6 +75,10 @@ async function load(version, post) {
 
 const decoder = new TextDecoder();
 
+// The stack that the checker may use, in KiB. A proof by `grind` on numbers below 2 ^ 32 needs more than 900. With 1100, Chromium,
+// Firefox and WebKit accept none of the checker's 6,726 fixtures that the native checker refuses, and 8 end without a verdict.
+const STACK_KIB = 1100;
+
 async function check(message) {
   const { module, files } = await load(message.version, (m) => postMessage(m));
   postMessage({ type: "checking" });
@@ -87,7 +91,7 @@ async function check(message) {
   const result = await run(module, {
     tree,
     args: ["antt", "check", ...(message.flags ?? []), "try/src/Try.antt"],
-    env: { ANTT_CACHE_DIR: "/cache", ANTT_STACK_KIB: String(message.stackKiB ?? 900) },
+    env: { ANTT_CACHE_DIR: "/cache", ANTT_STACK_KIB: String(message.stackKiB ?? STACK_KIB) },
     out: take,
     err: take,
   });
