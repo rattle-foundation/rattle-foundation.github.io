@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the site into out/: python build.py. Needs Python 3.11 and the two packages of requirements.txt (for /docs/).
+"""Builds the site into out/: python build.py. Needs Python 3.11.
 
 pages/NAME.html starts with "key: value" lines, then a blank line, then the page's own HTML.
 {{key}} is replaced from site.toml, so a new release changes one file."""
@@ -35,7 +35,7 @@ for _os in ("linux", "windows"):
         SITE["linux_disk"] = f"{math.ceil((_a['bytes'] + _a['unpacked_bytes']) / 1e9)} GB"
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
-NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/docs/", "Docs"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From&nbsp;</span>Rust'), ("/project/", "Project")]
+NAV = [("/install/", "Install"), ("/examples/", "Examples"), (docs.SITE + "/", "Docs"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From&nbsp;</span>Rust'), ("/project/", "Project")]
 
 
 # The mark of Discord is from simpleicons.org (CC0).
@@ -84,15 +84,11 @@ def page(path):
 
 
 def render(meta, body, here, is404=False):
-    # A page of /docs/ holds text of the repository, where {{name}} is text and not a value of site.toml.
-    raw = None
-    if "raw" in meta:
-        raw, body = body, "<!--docs-->"
-    elif "class=\"page" not in body:
+    if "class=\"page" not in body:
         body = f'<div class="page">\n{body.strip()}\n</div>'
     title, about = html.escape(meta["title"]), html.escape(meta["description"])
     def current(to):
-        return " aria-current=page" if to == here else " aria-current=true" if to == "/docs/" and here.startswith(to) else ""
+        return " aria-current=page" if to == here else ""
 
     links = "".join(f'<li><a href="{to}"{current(to)}>{name}</a></li>' for to, name in NAV)
     skip = meta.get("skip", "main")
@@ -154,7 +150,7 @@ def render(meta, body, here, is404=False):
 </body>
 </html>
 """)
-    return here, text if raw is None else text.replace("<!--docs-->", raw)
+    return here, text
 
 
 def release_json(rel):
@@ -204,11 +200,10 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(render(meta, body, here)[1], encoding="utf-8", newline="\n")
         addresses.append(here)
-    for here, meta, body in docs.pages(CURRENT["name"]):
+    for here, text in docs.pages():  # they are not in the sitemap
         folder = OUT / here.strip("/")
         folder.mkdir(parents=True, exist_ok=True)
-        (folder / "index.html").write_text(render(meta, body, here)[1], encoding="utf-8", newline="\n")
-        addresses.append(here)
+        (folder / "index.html").write_text(text, encoding="utf-8", newline="\n")
     urls = "".join(f"<url><loc>{URL}{it}</loc><lastmod>{SITE['changed']}</lastmod></url>\n" for it in addresses)
     (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n", encoding="utf-8", newline="\n")
