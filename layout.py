@@ -59,7 +59,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         site = pathlib.Path(t) / "site"
         shutil.copytree(ROOT / "out", site)
-        pages = ["/" + it.parent.relative_to(site).as_posix().strip(".") + ("/" if it.parent != site else "") for it in sorted(site.rglob("index.html"))]
+        pages = ["/" + it.parent.relative_to(site).as_posix().strip(".") + ("/" if it.parent != site else "") for it in sorted(site.rglob("index.html")) if it.relative_to(site).parts[0] != "docs"]  # those only lead to the docs site
         (site / "measure.html").write_text(MEASURE.replace("PAGES", json.dumps(pages)).replace("WIDTHS", json.dumps(WIDTHS)), encoding="utf-8")
         handler = functools.partial(type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}), directory=str(site))
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
