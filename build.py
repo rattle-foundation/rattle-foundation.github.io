@@ -142,7 +142,7 @@ def render(meta, body, here, is404=False):
 {body.strip()}
 </main>
 <footer class="page">
-<p>An independent project by volunteers. Anthropic created Rattle, and neither runs nor endorses this project.</p>
+<p>An independent project by volunteers. Anthropic created Rattle, and neither runs nor endorses this project. The Rattle Foundation has no token.</p>
 <ul>
 <li><a href="{{{{repo}}}}">Star on GitHub</a></li>
 <li><a href="{{{{chat}}}}">Join the Discord</a></li>
