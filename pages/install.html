@@ -14,7 +14,7 @@ description: Install the Rattle compiler for Linux or Windows with one line, wit
 <p>The script downloads Rattle from GitHub, checks its sha256, unpacks it into <code>~/.rattle</code>, and adds one line to your shell’s startup file. It needs no root. <a href="/install.sh">Read it first</a>.</p>
 <pre class="line" tabindex="0"><code>curl -fsSL {{url}}/install.sh | sh</code></pre>
 <p>For x86-64 processors with AVX2. You need Python 3.11 or newer, {{linux_disk}} of free disk and no Rust. The download is {{linux_size}}. A bare container, such as <code>ubuntu:24.04</code>, has neither <code>curl</code> nor <code>python3</code>: run <code>apt-get install -y curl ca-certificates python3</code> first.</p>
-<p>Ubuntu 22.04 has Python 3.10, and the script stops there. Run <code>sudo apt install python3.11</code>, take the way by hand below, and start the tool as <code>python3.11 rattle-x86_64-linux/cargo-rattle new hello</code>.</p>
+<p>Ubuntu 22.04 has Python 3.10: run <code>sudo apt install python3.11</code> first. The script finds it, leaves your <code>python3</code> as it is, and starts <code>cargo-rattle</code> with 3.11.</p>
 <p>The script stops if either checksum of the download is wrong, before it unpacks anything, and says which startup file it changed. Run it again to update: the old version stays, and the script says how to go back.</p>
 <pre tabindex="0"><code>. ~/.rattle/env
 cargo-rattle new hello

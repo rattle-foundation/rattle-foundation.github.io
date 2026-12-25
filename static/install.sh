@@ -104,8 +104,45 @@ matches() {
     printf '%s\n' "$2" | grep -Eq "^($1)\$"
 }
 
-python_ok() {
-    have python3 && python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null
+# The Python that runs cargo-rattle: python3 if it is new enough, or else a newer one that is installed under its
+# own name, as python3.11 on Ubuntu 22.04. Sets PY to its path and PY_NAME to the name that was found.
+find_python() {
+    for p in python3 python3.15 python3.14 python3.13 python3.12 python3.11; do
+        path=$(command -v "$p" 2>/dev/null) || continue
+        case $path in /*) ;; *) continue ;; esac
+        if "$path" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>/dev/null; then
+            PY=$path PY_NAME=$p
+            return 0
+        fi
+    done
+    return 1
+}
+
+shell_quoted() { # TEXT, for the inside of double quotes
+    printf '%s' "$1" | sed 's/[\\"$`]/\\&/g'
+}
+
+# cargo-rattle starts with `#!/usr/bin/env python3`. Where that is too old, $RH/bin/cargo-rattle starts the same
+# file with the newer Python and stands before it on PATH. The release's files stay as they are.
+remove_wrapper() {
+    if [ -f "$RH/bin/cargo-rattle" ] && grep -F -q "$MARKER" "$RH/bin/cargo-rattle"; then
+        rm -f "$RH/bin/cargo-rattle"
+        rmdir "$RH/bin" 2>/dev/null
+    fi
+    return 0
+}
+
+write_wrapper() {
+    if [ "$PY_NAME" = python3 ]; then remove_wrapper; return 0; fi
+    w=$RH/bin/cargo-rattle
+    if [ -e "$w" ] && ! grep -F -q "$MARKER" "$w"; then
+        die "$w exists and this installer did not make it. Move it away and run this again."
+    fi
+    mkdir -p "$RH/bin" || die "cannot create $RH/bin"
+    {
+        printf '#!/bin/sh\n%s\n' "$MARKER"
+        printf 'exec "%s" "%s/current/cargo-rattle" "$@"\n' "$(shell_quoted "$PY")" "$(shell_quoted "$RH")"
+    } >"$w" && chmod 755 "$w" || die "cannot write $w"
 }
 
 cleanup() {
@@ -150,6 +187,12 @@ write_env_file() {
         printf '    *":%s/current:"*) ;;\n' "$esc"
         printf '    *) export PATH="%s/current:$PATH" ;;\n' "$esc"
         printf 'esac\n'
+        if [ -f "$RH/bin/cargo-rattle" ]; then
+            printf 'case ":${PATH}:" in\n'
+            printf '    *":%s/bin:"*) ;;\n' "$esc"
+            printf '    *) export PATH="%s/bin:$PATH" ;;\n' "$esc"
+            printf 'esac\n'
+        fi
     } >"$RH/env"
 }
 
@@ -206,6 +249,7 @@ do_uninstall() {
         rmdir "$RH/versions" 2>/dev/null
     fi
     [ -L "$RH/current" ] && rm -f "$RH/current"
+    remove_wrapper
     rm -f "$RH/env" "$RH/$OURS"
     rmdir "$RH" 2>/dev/null
     say "Removed the Rattle versions in $RH."
@@ -250,7 +294,7 @@ check_system() {
 
 main() {
     set -u
-    STAGE="" BASE="" RELEASE_JSON="" SUMS="" CHANGED_FILES=""
+    STAGE="" BASE="" PY="" PY_NAME="" RELEASE_JSON="" SUMS="" CHANGED_FILES=""
     SITE=${RATTLE_SITE:-$SITE_DEFAULT}
     version="" uninstall=0 modify_path=1
     while [ $# -gt 0 ]; do
@@ -293,9 +337,9 @@ main() {
     pick_fetcher
     have tar || die "this needs tar, and it is not installed"
     sha256_of /dev/null >/dev/null 2>&1 || die "this needs sha256sum, shasum or openssl, and none is installed"
-    if ! python_ok; then
+    if ! find_python; then
         if have python3; then
-            die "Rattle needs Python 3.11 or newer, and this python3 is $(python3 -V 2>&1 | sed 's/^Python //'). Nothing was installed."
+            die "Rattle needs Python 3.11 or newer, and this python3 is $(python3 -V 2>&1 | sed 's/^Python //'), and no python3.11 or newer was found beside it. Install one (on Ubuntu 22.04: sudo apt install python3.11) and run this again. Nothing was installed."
         else
             die "Rattle needs Python 3.11 or newer, and python3 is not installed. Nothing was installed."
         fi
@@ -380,7 +424,7 @@ main() {
             *.tar.xz)
                 if have xz; then
                     unpack=xz
-                elif python3 -c 'import lzma' 2>/dev/null; then
+                elif "$PY" -c 'import lzma' 2>/dev/null; then
                     unpack=python
                     say "xz is not installed, so Python will unpack the archive. That takes longer; the package xz (or xz-utils) is quicker."
                 else
@@ -418,7 +462,7 @@ main() {
         say "Unpacking"
         mkdir "$STAGE/x"
         if [ "$unpack" = python ]; then
-            (cd "$STAGE/x" && python3 -c 'import sys, tarfile
+            (cd "$STAGE/x" && "$PY" -c 'import sys, tarfile
 t = tarfile.open(sys.argv[1])
 t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))' "$STAGE/$file")
         else
@@ -440,6 +484,7 @@ t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else 
     trap - EXIT
     cleanup
     ln -sfn "$base/$tag" "$RH/current" || die "could not point $RH/current at $tag"
+    write_wrapper
     write_env_file
 
     CHANGED_FILES=""
@@ -460,7 +505,12 @@ t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else 
         say "To put Rattle on PATH, add this line to your shell's startup file:"
         say "  . \"$RH/env\""
     fi
-    case ${SHELL:-} in */fish) say "For fish: fish_add_path \"$RH/current\"" ;; esac
+    fish_path="\"$RH/current\""
+    if [ "$PY_NAME" != python3 ]; then
+        say "python3 here is older than 3.11 or missing, so cargo-rattle is started with $PY ($RH/bin/cargo-rattle)."
+        fish_path="\"$RH/bin\" $fish_path"
+    fi
+    case ${SHELL:-} in */fish) say "For fish: fish_add_path $fish_path" ;; esac
     say "Then try:  cargo-rattle new hello && cd hello && cargo-rattle run"
     if [ -n "$old" ] && [ "$old" != "$tag" ]; then
         echo
