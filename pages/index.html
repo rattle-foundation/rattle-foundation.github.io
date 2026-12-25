@@ -52,12 +52,12 @@ error: the theorem of `max` failed, so nothing is proved</code></pre>
 {
 <span class="changed">    if a &lt; b { b } else { a }</span>}</code></pre>
 <p class="result">Right for every a and b.</p>
-<p>That is 18 quintillion pairs, and none of them had to be tried. The proof took 4.9 seconds.</p>
+<p>That is 18 quintillion pairs, and none of them had to be tried. The proof took 1.9 seconds, the median of five runs.</p>
 <details>
 <summary>What it prints</summary>
 <pre class="answer"><code>     Proving max v0.1.0 (.)
      Proving the program `max` as a whole
-      <b>Proved `max` (5 steps, 4.9s)</b>
+      <b>Proved `max` (5 steps, 1.9s)</b>
         Made the proved program target/prove/bin/max</code></pre>
 <p class="source">From <code>cargo-rattle prove</code> in {{release}}, in a package called <code>max</code>. Left out: the first line, and the notes at its end.</p>
 </details>
