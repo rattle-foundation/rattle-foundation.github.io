@@ -4,7 +4,7 @@ description: Install the Rattle compiler for Linux or Windows with one line, wit
 <div class="opening">
 <h1>Install Rattle</h1>
 <p class="lede">Run one line. It downloads the current release, checks it, and puts it in your home folder. It needs no administrator rights, and it sends nothing anywhere.</p>
-<p>You don’t need a big machine. The first program that <code>cargo-rattle new</code> writes builds in 0.2 seconds, and proves in about 7 seconds with 4 GB of memory, 15 with 2 GB and 24 with 1 GB, for the whole of <code>cargo-rattle prove</code>, measured with {{release}} on four threads of a cloud server. The listings on this site show only its proof step, which is shorter. Larger programs need more memory. The 32 GB that you may have read about are for building the compiler from source, which you don’t do here.</p>
+<p>You don’t need a big machine. The first program that <code>cargo-rattle new</code> writes builds in 0.2 seconds, and proves in about 7 seconds with 4 GB of memory, 15 with 2 GB and 24 with 1 GB, for the whole of <code>cargo-rattle prove</code>, measured with preview 2 on four threads of a cloud server. The listings on this site show only its proof step, which is shorter. Larger programs need more memory. The 32 GB that you may have read about are for building the compiler from source, which you don’t do here.</p>
 <p>{{release}} is early, and nobody has audited it. Use it on code that you trust.</p>
 </div>
 
@@ -77,7 +77,7 @@ curl -fsSL {{url}}/install.sh | sh -s -- --uninstall</code></pre>
 <section>
 <h2>Mac</h2>
 <div class="body">
-<p>There is no compiler for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> says who does what. Until then it runs there in a Linux VM.</p>
+<p>There is no compiler for the Mac yet. It is being built inside this project, and <a href="{{repo}}/issues/192">issue 192</a> says who does what. A first preview of it is planned for 29 December. Until then it runs there in a Linux VM.</p>
 <p>The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15. With <a href="https://brew.sh">Homebrew</a>:</p>
 <pre class="line" tabindex="0"><code>brew install rattle-foundation/tap/antt</code></pre>
 <p>Or by hand:</p>
@@ -120,7 +120,7 @@ cd rattle-x86_64-windows
 <tbody>
 <tr><td><code>schema</code></td><td>The version of this layout. Today it is <code>1</code>.</td></tr>
 <tr><td><code>releases</code></td><td>All releases, newest first.</td></tr>
-<tr><td><code>version</code></td><td>The version of the release, as in the <code>VERSION</code> file of each package, for example <code>0.1.0-preview.2</code>.</td></tr>
+<tr><td><code>version</code></td><td>The version of the release, as in the <code>VERSION</code> file of each package, for example <code>0.1.0-preview.3</code>.</td></tr>
 <tr><td><code>tag</code></td><td>The Git tag of the release, <code>v</code> and then the version.</td></tr>
 <tr><td><code>date</code></td><td>The day of the release, as <code>YYYY-MM-DD</code>.</td></tr>
 <tr><td><code>preview</code></td><td><code>true</code> while the release is a preview.</td></tr>

@@ -1,10 +1,10 @@
 title: How fast is Rattle compared to Rust?
-description: Rattle against Rust on eight programs: how long a build takes, how fast the program runs, how big it is and how long the proof takes, with the cases Rattle loses.
+description: Rattle against Rust on eight programs: how fast the program runs, how long a build and a proof take and how big it is, with the cases where Rattle is slower.
 
 <div class="opening">
 <h1>How fast is Rattle compared to Rust?</h1>
-<p class="lede">On eight small programs, Rattle is faster than Rust on three, level on four and slower on one. That one multiplies matrices, and takes 2.4 times as long. A plain build takes 10 ms, against 111 ms for <code>cargo build</code>, and the first proof of a new package about 4 seconds on four processors.</p>
-<p>Each program is the same file for both compilers, and Rust is built to do the same work: overflow checks on, a panic aborts, AVX2 allowed. Against the fastest of the five Rust builds that I timed, Rattle is slower on a second program, <code>numbers</code>, by 1.14 times. An optimized build takes 0.75 times as long as <code>cargo build --release</code>, and twice the CPU time. All of this is Rattle preview 2 on a cloud server. How I measured, and what I didn’t, is below.</p>
+<p class="lede">On eight small programs, Rattle is faster than Rust on four and within 10&nbsp;% on the other four. A plain build takes 17&nbsp;ms, against 112&nbsp;ms for <code>cargo build</code>, and the first proof of a new package about 2 seconds on four processors.</p>
+<p>Each program is the same file for both compilers, and Rust is built to do the same work: overflow checks on, a panic aborts, AVX2 allowed. Against the fastest of the five Rust builds that I timed for each program, Rattle is slower on two: <code>sieve</code> takes 1.17 times as long and <code>numbers</code> 1.12 times. A plain build also takes longer than with preview 2, which needed 10&nbsp;ms. All of this is Rattle preview 3 on a cloud server. How I measured, and what I didn’t, is below.</p>
 </div>
 
 <div class="part">
@@ -12,87 +12,85 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <div class="body">
 <p>Seconds for the whole program, median of 20 runs, so the file is read and the result printed as well. “Rust, same work” is what Rattle’s Rust dialect does: overflow panics, a panic stops the program, and the processor is x86-64-v3 (AVX2). The second column is Rattle’s time divided by the “same work” column; the third is Rattle’s time divided by the fastest of all 5 Rust builds that were timed (default, default + v3, same work, v3 + LTO, same work + LTO), with the build that was fastest.</p>
 <svg viewBox="0 0 440 322" role="img" aria-labelledby="speed-desc" class="chart">
-<desc id="speed-desc">Rattle’s run time divided by Rust’s, per program: binary_trees 0.57; wordcount 0.75; sha256 0.88; numbers 0.96; sieve 0.98; nbody 1.04; sort 1.05; matmul 2.4. Left of 1 Rattle is faster. The table below has the times.</desc>
-<line x1="117.6" x2="117.6" y1="22" y2="278" class="axis"/>
-<text x="117.6" y="300" text-anchor="middle" class="tick">0.5</text>
-<line x1="183.9" x2="183.9" y1="22" y2="278" class="axis"/>
-<text x="183.9" y="300" text-anchor="middle" class="tick">0.75</text>
-<line x1="230.9" x2="230.9" y1="22" y2="278" class="axis one"/>
-<text x="230.9" y="300" text-anchor="middle" class="tick">1</text>
-<line x1="297.2" x2="297.2" y1="22" y2="278" class="axis"/>
-<text x="297.2" y="300" text-anchor="middle" class="tick">1.5</text>
-<line x1="344.2" x2="344.2" y1="22" y2="278" class="axis"/>
-<text x="344.2" y="300" text-anchor="middle" class="tick">2</text>
-<line x1="380.7" x2="380.7" y1="22" y2="278" class="axis"/>
-<text x="380.7" y="300" text-anchor="middle" class="tick">2.5</text>
+<desc id="speed-desc">Rattle’s run time divided by Rust’s, per program: binary_trees 0.56; wordcount 0.71; matmul 0.80; sha256 0.89; numbers 0.98; nbody 1.04; sort 1.05; sieve 1.06. Left of 1 Rattle takes less time. The table below has the times.</desc>
+<line x1="112.0" x2="112.0" y1="22" y2="278" class="axis"/>
+<text x="112.0" y="300" text-anchor="middle" class="tick">0.5</text>
+<line x1="213.9" x2="213.9" y1="22" y2="278" class="axis"/>
+<text x="213.9" y="300" text-anchor="middle" class="tick">0.75</text>
+<line x1="286.1" x2="286.1" y1="22" y2="278" class="axis one"/>
+<text x="286.1" y="300" text-anchor="middle" class="tick">1</text>
+<line x1="342.2" x2="342.2" y1="22" y2="278" class="axis"/>
+<text x="342.2" y="300" text-anchor="middle" class="tick">1.25</text>
+<line x1="388.0" x2="388.0" y1="22" y2="278" class="axis"/>
+<text x="388.0" y="300" text-anchor="middle" class="tick">1.5</text>
 <text x="112" y="318" class="label">Rattle faster</text>
 <text x="388" y="318" text-anchor="end" class="label">Rattle slower</text>
 <text x="440" y="14" text-anchor="end" class="label">÷</text>
 <text x="98" y="34" text-anchor="end" class="name">binary_trees</text>
-<line x1="230.9" x2="138.6" y1="30" y2="30" class="stem"/>
-<circle cx="138.6" cy="30" r="6" class="dot"/>
-<text x="440" y="34" text-anchor="end" class="value">0.57</text>
+<line x1="286.1" x2="139.3" y1="30" y2="30" class="stem"/>
+<circle cx="139.3" cy="30" r="6" class="dot"/>
+<text x="440" y="34" text-anchor="end" class="value">0.56</text>
 <text x="98" y="66" text-anchor="end" class="name">wordcount</text>
-<line x1="230.9" x2="184.9" y1="62" y2="62" class="stem"/>
-<circle cx="184.9" cy="62" r="6" class="dot"/>
-<text x="440" y="66" text-anchor="end" class="value">0.75</text>
-<text x="98" y="98" text-anchor="end" class="name">sha256</text>
-<line x1="230.9" x2="210.2" y1="94" y2="94" class="stem"/>
-<circle cx="210.2" cy="94" r="6" class="dot"/>
-<text x="440" y="98" text-anchor="end" class="value">0.88</text>
-<text x="98" y="130" text-anchor="end" class="name">numbers</text>
-<line x1="230.9" x2="224.8" y1="126" y2="126" class="stem"/>
-<circle cx="224.8" cy="126" r="6" class="dot"/>
-<text x="440" y="130" text-anchor="end" class="value">0.96</text>
-<text x="98" y="162" text-anchor="end" class="name">sieve</text>
-<line x1="230.9" x2="227.3" y1="158" y2="158" class="stem"/>
-<circle cx="227.3" cy="158" r="6" class="dot"/>
+<line x1="286.1" x2="201.2" y1="62" y2="62" class="stem"/>
+<circle cx="201.2" cy="62" r="6" class="dot"/>
+<text x="440" y="66" text-anchor="end" class="value">0.71</text>
+<text x="98" y="98" text-anchor="end" class="name">matmul</text>
+<line x1="286.1" x2="230.8" y1="94" y2="94" class="stem"/>
+<circle cx="230.8" cy="94" r="6" class="dot"/>
+<text x="440" y="98" text-anchor="end" class="value">0.80</text>
+<text x="98" y="130" text-anchor="end" class="name">sha256</text>
+<line x1="286.1" x2="256.5" y1="126" y2="126" class="stem"/>
+<circle cx="256.5" cy="126" r="6" class="dot"/>
+<text x="440" y="130" text-anchor="end" class="value">0.89</text>
+<text x="98" y="162" text-anchor="end" class="name">numbers</text>
+<line x1="286.1" x2="280.5" y1="158" y2="158" class="stem"/>
+<circle cx="280.5" cy="158" r="6" class="dot"/>
 <text x="440" y="162" text-anchor="end" class="value">0.98</text>
 <text x="98" y="194" text-anchor="end" class="name">nbody</text>
-<line x1="230.9" x2="238.0" y1="190" y2="190" class="stem"/>
-<circle cx="238.0" cy="190" r="6" class="dot"/>
+<line x1="286.1" x2="295.6" y1="190" y2="190" class="stem"/>
+<circle cx="295.6" cy="190" r="6" class="dot"/>
 <text x="440" y="194" text-anchor="end" class="value">1.04</text>
 <text x="98" y="226" text-anchor="end" class="name">sort</text>
-<line x1="230.9" x2="239.5" y1="222" y2="222" class="stem"/>
-<circle cx="239.5" cy="222" r="6" class="dot"/>
+<line x1="286.1" x2="298.2" y1="222" y2="222" class="stem"/>
+<circle cx="298.2" cy="222" r="6" class="dot"/>
 <text x="440" y="226" text-anchor="end" class="value">1.05</text>
-<text x="98" y="258" text-anchor="end" class="name">matmul</text>
-<line x1="230.9" x2="372.4" y1="254" y2="254" class="stem"/>
-<circle cx="372.4" cy="254" r="6" class="dot slow"/>
-<text x="440" y="258" text-anchor="end" class="value">2.4</text>
+<text x="98" y="258" text-anchor="end" class="name">sieve</text>
+<line x1="286.1" x2="299.6" y1="254" y2="254" class="stem"/>
+<circle cx="299.6" cy="254" r="6" class="dot"/>
+<text x="440" y="258" text-anchor="end" class="value">1.06</text>
 </svg>
-<p class="chart-key">Against Rust built to do the same work. Hollow: Rattle is level or faster. Filled: slower. The numbers are the table’s second column; the third column has the fastest Rust build of each row.</p>
+<p class="chart-key">Against Rust built to do the same work. The line at 1 is equal time: left of it Rattle takes less, right of it more. The numbers are the table’s second column; the third column has the fastest Rust build of each row.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Program</th><th scope="col">Rattle ÷ Rust, same work</th><th scope="col">Rattle ÷ fastest Rust</th><th scope="col">Rust, default</th><th scope="col">Rust, same work</th><th scope="col">Rust, same work, LTO</th><th scope="col">Rattle, <span class="whole">-O3</span></th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>binary_trees</code></th><td><b>0.57</b></td><td>0.64 (v3 + LTO)</td><td>0.448</td><td>0.465</td><td>0.431</td><td>0.264</td></tr>
-<tr><th scope="row"><code>wordcount</code></th><td><b>0.75</b></td><td>0.77 (same work + LTO)</td><td>0.134</td><td>0.133</td><td>0.13</td><td>0.1</td></tr>
-<tr><th scope="row"><code>sha256</code></th><td><b>0.88</b></td><td>0.88 (default + v3)</td><td>0.22</td><td>0.199</td><td>0.199</td><td>0.175</td></tr>
-<tr><th scope="row"><code>numbers</code></th><td><b>0.96</b></td><td>1.14 (same work + LTO)</td><td>0.104</td><td>0.106</td><td>0.089</td><td>0.102</td></tr>
-<tr><th scope="row"><code>sieve</code></th><td><b>0.98</b></td><td>1.08 (v3 + LTO)</td><td>0.688</td><td>0.754</td><td>0.734</td><td>0.738</td></tr>
-<tr><th scope="row"><code>nbody</code></th><td><b>1.04</b></td><td>1.06 (same work + LTO)</td><td>0.38</td><td>0.379</td><td>0.372</td><td>0.396</td></tr>
-<tr><th scope="row"><code>sort</code></th><td><b>1.05</b></td><td>1.05 (same work)</td><td>0.229</td><td>0.216</td><td>0.225</td><td>0.228</td></tr>
-<tr><th scope="row"><code>matmul</code></th><td><b>2.4</b></td><td>2.4 (default + v3)</td><td>0.067</td><td>0.047</td><td>0.047</td><td>0.112</td></tr>
+<tr><th scope="row"><code>binary_trees</code></th><td><b>0.56</b></td><td>0.63 (v3 + LTO)</td><td>0.489</td><td>0.507</td><td>0.472</td><td>0.283</td></tr>
+<tr><th scope="row"><code>wordcount</code></th><td><b>0.71</b></td><td>0.76 (same work + LTO)</td><td>0.15</td><td>0.155</td><td>0.145</td><td>0.11</td></tr>
+<tr><th scope="row"><code>matmul</code></th><td><b>0.80</b></td><td>0.81 (default + v3)</td><td>0.072</td><td>0.051</td><td>0.051</td><td>0.041</td></tr>
+<tr><th scope="row"><code>sha256</code></th><td><b>0.89</b></td><td>0.89 (v3 + LTO)</td><td>0.238</td><td>0.215</td><td>0.217</td><td>0.191</td></tr>
+<tr><th scope="row"><code>numbers</code></th><td><b>0.98</b></td><td>1.12 (same work + LTO)</td><td>0.11</td><td>0.113</td><td>0.099</td><td>0.111</td></tr>
+<tr><th scope="row"><code>nbody</code></th><td><b>1.04</b></td><td>1.07 (same work + LTO)</td><td>0.413</td><td>0.415</td><td>0.404</td><td>0.431</td></tr>
+<tr><th scope="row"><code>sort</code></th><td><b>1.05</b></td><td>1.05 (default + v3)</td><td>0.249</td><td>0.234</td><td>0.243</td><td>0.245</td></tr>
+<tr><th scope="row"><code>sieve</code></th><td><b>1.06</b></td><td>1.17 (default)</td><td>0.712</td><td>0.789</td><td>0.768</td><td>0.833</td></tr>
 </tbody>
 </table>
 </div>
-<p>In every row the middle half of the runs lies within ±5% of the median for Rattle and within ±5% for Rust (the larger of the two distances from the median, the widest row). I call a ratio a difference only when it is more than 10% away from 1 and also farther than the spread of both numbers in its row; the counts above use the same rule. Rust, default is <code>cargo build --release</code> with nothing set. Same work adds <code>-C target-cpu=x86-64-v3 -C overflow-checks=on -C panic=abort</code>. The LTO column adds <code>lto="fat"</code> and <code>codegen-units=1</code>. Rattle’s ratio against the fastest Rust build of each row is 0.64 to 2.4.</p>
+<p>In every row the middle half of the runs lies within ±9% of the median for Rattle and within ±7% for Rust (the larger of the two distances from the median, the widest row). I call a ratio a difference only when it is more than 10&nbsp;% away from 1 and also farther than the spread of both numbers in its row; the counts above use the same rule. Rust, default is <code>cargo build --release</code> with nothing set. Same work adds <code>-C target-cpu=x86-64-v3 -C overflow-checks=on -C panic=abort</code>. The LTO column adds <code>lto="fat"</code> and <code>codegen-units=1</code>. Rattle’s ratio against the fastest Rust build of each row is 0.63 to 1.17.</p>
 </div>
 </div>
 
 <div class="part">
 <h2>The same programs with another allocator and another hash function</h2>
 <div class="body">
-<p>For <code>binary_trees</code> and <code>wordcount</code> I also built the same Rust source with mimalloc as the allocator, and for <code>wordcount</code> with two hash functions that are written into the file, so that both compilers compile the same hashing code. Seconds for the whole program, median of 20 runs; “same work” flags as above.</p>
+<p>For <code>binary_trees</code> and <code>wordcount</code> I also built the same Rust source with mimalloc as the allocator, and for <code>wordcount</code> with two hash functions that are written into the file, so that both compilers compile the same hashing code. Seconds for the whole program, median of 20 runs; “same work” flags as above. These runs came right after the ones above, on the same processors.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Program</th><th scope="col">Rust, C library allocator</th><th scope="col">Rust, mimalloc</th><th scope="col">Rattle</th><th scope="col">Rattle ÷ Rust, mimalloc</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>binary_trees</code></th><td>0.47</td><td>0.298</td><td>0.266</td><td>0.89</td></tr>
-<tr><th scope="row"><code>wordcount</code> with each library’s own hash function</th><td>0.135</td><td>0.11</td><td>0.101</td><td>0.92</td></tr>
-<tr><th scope="row"><code>wordcount</code> with SipHash-1-3 written in the file</th><td>0.122</td><td>0.098</td><td>0.128</td><td>1.31</td></tr>
-<tr><th scope="row"><code>wordcount</code> with a multiplying hash written in the file</th><td>0.111</td><td>0.085</td><td>0.108</td><td>1.27</td></tr>
+<tr><th scope="row"><code>binary_trees</code></th><td>0.509</td><td>0.325</td><td>0.287</td><td>0.88</td></tr>
+<tr><th scope="row"><code>wordcount</code> with each library’s own hash function</th><td>0.149</td><td>0.12</td><td>0.109</td><td>0.91</td></tr>
+<tr><th scope="row"><code>wordcount</code> with SipHash-1-3 written in the file</th><td>0.132</td><td>0.106</td><td>0.139</td><td>1.31</td></tr>
+<tr><th scope="row"><code>wordcount</code> with a multiplying hash written in the file</th><td>0.123</td><td>0.091</td><td>0.119</td><td>1.31</td></tr>
 </tbody>
 </table>
 </div>
@@ -102,24 +100,38 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <div class="part">
 <h2>What I know about the differences</h2>
 <div class="body">
-<p>This part is written by hand, after the numbers came in. Where I do not know the reason, I say so.</p>
+<p>This part is written by hand, after the numbers came in. Where I don’t know the reason, I say so. Preview 2’s run was on 23 December, two days before this one, on the same machine.</p>
 <ul>
-<li><code>matmul</code>, 2.4 times as long, the one program that Rattle loses. I read the machine code of both programs, built from the same file with the flags of “same work”. Rust’s multiply loop uses <code>vmulpd</code> on 256-bit registers, four numbers in one instruction. Rattle’s loop is unrolled four times, but it loads one number at a time with <code>vmovsd</code> and multiplies in 128-bit registers. Rust’s own default build, which may not use AVX2, takes 0.067 s, 1.44 times as long as the build for x86-64-v3 (0.046 s), so the wide instructions are worth a good part of Rust’s lead. Rattle’s 0.112 s is also slower than the default build without them, by 1.68 times. The reason is in Rattle’s optimizer, and its vectorizer isn’t at fault: compiled in a function of its own, the same loop multiplies four numbers at once and takes less than half the time (24 ms instead of 55, on 512 × 512 numbers). In this <code>main</code>, the loop that reads the two matrices leads to a step that one of the optimizer’s own checks refuses, and then the best steps are left out for the whole function. The compiler says so with <code>--notes</code>. <a href="{{repo}}/issues/287">Issue 287</a> has the program and the numbers.</p>
+<li><code>matmul</code>, 0.80. In preview 2’s run it took 2.4 times as long as Rust. One of the checks of Rattle’s optimizer refused a step there, the later steps on loops were then left out for the whole of <code>main</code>, and the multiply loop took one number at a time. That step is mended. Rattle’s time went from 0.112 to 0.041&nbsp;s, while Rust’s “same work” time went from 0.047 to 0.051&nbsp;s. <a href="{{repo}}/issues/287">Issue 287</a> has the program and the cause. I don’t know why Rattle now comes out ahead of Rust.</li>
+<li><code>sieve</code>, 1.06, and 1.17 against Rust’s default build. The default build has no overflow checks and takes 0.712&nbsp;s. With the checks Rust takes 0.789&nbsp;s, and Rattle takes 0.833&nbsp;s. In preview 2’s run Rattle took 0.738&nbsp;s and Rust with the checks 0.754&nbsp;s. I don’t know why Rattle got slower here.</li>
+<li><code>numbers</code>, 0.98, and 1.12 against the fastest Rust build. With <code>lto="fat"</code> and one codegen unit, Rust takes 0.099&nbsp;s in place of 0.113&nbsp;s; Rattle takes 0.111&nbsp;s. I haven’t looked into where Rust’s gain comes from.</li>
+<li><code>binary_trees</code> and <code>wordcount</code>. Part of Rattle’s lead comes from the memory allocator and the hash function. With mimalloc, Rust takes 0.325&nbsp;s on <code>binary_trees</code> in place of 0.509&nbsp;s, and Rattle’s 0.287&nbsp;s is 0.88 of that. On <code>wordcount</code> with a hash function written into the file, the same code for both, Rattle is slower: it takes 1.31 times as long. The table above has the numbers.</li>
+</ul>
+</div>
+</div>
+
+<div class="part">
+<h2>Building it</h2>
+<div class="body">
+<p>A cold build of one file, with the standard library already built (Rust’s comes built too). Median over eight programs of each program’s median of 20 builds. The container that ran this could use 4 processors.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Build</th><th scope="col">Wall clock</th><th scope="col">Range over programs</th><th scope="col">CPU time</th><th scope="col">What it is</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>rattle build</code></th><td>10 ms</td><td>9 ms to 13 ms</td><td>14 ms</td><td>Rattle’s default, no <code>-O3</code></td></tr>
-<tr><th scope="row"><code>cargo build</code></th><td>111 ms</td><td>103 ms to 143 ms</td><td>120 ms</td><td>no optimization</td></tr>
-<tr><th scope="row"><code>rustc</code>, no flags</th><td>63 ms</td><td>59 ms to 78 ms</td><td>71 ms</td><td>the compiler alone, no Cargo</td></tr>
-<tr><th scope="row"><code>cargo build</code> with <code>opt-level=1</code></th><td>193 ms</td><td>164 ms to 285 ms</td><td>202 ms</td><td>opt-level 1</td></tr>
-<tr><th scope="row"><code>rattle build -O3</code></th><td>126 ms</td><td>119 ms to 145 ms</td><td>349 ms</td><td>Rattle’s optimizing mode</td></tr>
-<tr><th scope="row"><code>cargo build --release</code></th><td>164 ms</td><td>154 ms to 273 ms</td><td>170 ms</td><td>opt-level 3, 16 codegen units</td></tr>
-<tr><th scope="row"><code>rustc -C opt-level=3</code></th><td>132 ms</td><td>122 ms to 242 ms</td><td>140 ms</td><td>the compiler alone</td></tr>
+<tr><th scope="row"><code>rattle build</code></th><td>17 ms</td><td>16 ms to 20 ms</td><td>23 ms</td><td>Rattle’s default, no <code>-O3</code></td></tr>
+<tr><th scope="row"><code>cargo build</code></th><td>112 ms</td><td>105 ms to 145 ms</td><td>121 ms</td><td>no optimization</td></tr>
+<tr><th scope="row"><code>rustc</code>, no flags</th><td>64 ms</td><td>60 ms to 80 ms</td><td>72 ms</td><td>the compiler alone, no Cargo</td></tr>
+<tr><th scope="row"><code>cargo build</code> with <code>opt-level=1</code></th><td>195 ms</td><td>166 ms to 290 ms</td><td>204 ms</td><td>opt-level 1</td></tr>
+<tr><th scope="row"><code>rattle build -O3</code></th><td>154 ms</td><td>146 ms to 173 ms</td><td>387 ms</td><td>Rattle’s optimizing mode</td></tr>
+<tr><th scope="row"><code>cargo build --release</code></th><td>166 ms</td><td>154 ms to 275 ms</td><td>172 ms</td><td>opt-level 3, 16 codegen units</td></tr>
+<tr><th scope="row"><code>rustc -C opt-level=3</code></th><td>134 ms</td><td>123 ms to 244 ms</td><td>142 ms</td><td>the compiler alone</td></tr>
 </tbody>
 </table>
 </div>
-<p>Wall clock of Rust’s build divided by Rattle’s plain build: 11.4 for <code>cargo build</code>, 6.5 for <code>rustc</code> alone, 20.0 for Cargo with <code>opt-level=1</code>. Wall clock of <code>rattle build -O3</code> divided by <code>cargo build --release</code>: 0.75; CPU time: 2.03. The programs of the plain builds, run on smaller inputs: Rust’s time divided by Rattle’s is 6.33 for <code>cargo build</code> and 1.12 for the <code>opt-level=1</code> build (median over programs; below 1 Rust is faster).</p>
+<p>Rust’s build divided by Rattle’s plain build: 6.8 for <code>cargo build</code>, 3.8 for <code>rustc</code> alone, 11.8 for Cargo with <code>opt-level=1</code>. With <code>-O3</code>, <code>rattle build</code> takes 0.91 times as long as <code>cargo build --release</code>, within 10&nbsp;% of it, and 2.22 times its CPU time. Run on smaller inputs, the programs of <code>cargo build</code> take 6.4 times as long as those of the plain Rattle build, and those of <code>opt-level=1</code> 1.1 times as long (median over programs).</p>
+<p>The compiler got slower at building since preview 2. A plain build takes 17&nbsp;ms where preview 2 took 10&nbsp;ms, and with <code>-O3</code> 154&nbsp;ms where it took 126&nbsp;ms. Preview 2’s figures are two days older, but they come from the same machine and the same <code>rustc</code>, and every build of Rust’s took the same time on both days, within 2&nbsp;ms. I don’t know why Rattle’s take longer.</p>
+<p><code>cargo-rattle build</code>, the command that you type, got faster. For a new <code>hello</code> package it takes 56&nbsp;ms, against 83&nbsp;ms for <code>cargo build</code>; preview 2 took 122&nbsp;ms, measured the same day. With <code>--release</code>, Rust is faster: 140&nbsp;ms for <code>cargo-rattle</code> (preview 2: 175&nbsp;ms), 78&nbsp;ms for <code>cargo build --release</code>. Each is the median of 20 cold builds.</p>
+<p>On Windows Server 2025, <code>cargo-rattle build</code> of a new package takes 0.31&nbsp;s and with <code>--release</code> 0.39&nbsp;s. Preview 2 took 0.57&nbsp;s and 15.5&nbsp;s on the same machine the same day. Each is the median of 5 builds.</p>
 </div>
 </div>
 
@@ -149,19 +161,22 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <div class="part">
 <h2>How long the proof takes</h2>
 <div class="body">
-<p>Rust has no proof step, so there is nothing to put beside these. <code>cargo-rattle prove</code> on a new package, nothing built before, median of 3 runs, on 1 and 4 processors. A refused proof stops the measurement, so every time here is the time of a proof that went through. A program in Rust’s syntax gets a verdict that it is safe, which says it has no undefined behavior and nothing about what it computes. The two functions with contracts are proved to do what the contract says. I did not try the proof of <code>sieve</code>, <code>matmul</code>, <code>sort</code>, <code>binary_trees</code>, <code>numbers</code>.</p>
+<p>Rust has no proof step, so there is nothing to put beside these. <code>cargo-rattle prove</code> on a new package, nothing built before, median of 5 runs, on 1 and 4 processors. A refused proof stops the measurement, so every time here is the time of a proof that went through. A program in Rust’s syntax gets a verdict that it is safe, which says it has no undefined behavior and nothing about what it computes. The two functions with contracts are proved to do what the contract says. I did not try the proof of <code>sieve</code>, <code>matmul</code>, <code>sort</code>, <code>binary_trees</code>, <code>numbers</code>.</p>
 <div class="scroll" tabindex="0">
 <table>
 <thead><tr><th scope="col">Package</th><th scope="col">1 processor</th><th scope="col">4 processors</th><th scope="col">What it is</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>hello</code></th><td>8.9 s</td><td>4.1 s</td><td>prints one line</td></tr>
-<tr><th scope="row"><code>count_above</code> and <code>midpoint</code></th><td>9.8 s</td><td>4.6 s</td><td>two functions with a contract, one with a loop invariant</td></tr>
-<tr><th scope="row"><code>sha256</code></th><td>12.7 s</td><td>5.5 s</td><td>the program from above</td></tr>
-<tr><th scope="row"><code>nbody</code></th><td>12.8 s</td><td>5.5 s</td><td>the program from above</td></tr>
-<tr><th scope="row"><code>wordcount</code></th><td>13.7 s</td><td>5.9 s</td><td>the program from above</td></tr>
+<tr><th scope="row"><code>hello</code></th><td>3.0 s</td><td>2.0 s</td><td>prints one line</td></tr>
+<tr><th scope="row"><code>count_above</code> and <code>midpoint</code></th><td>3.2 s</td><td>2.1 s</td><td>two functions with a contract, one with a loop invariant</td></tr>
+<tr><th scope="row"><code>sha256</code></th><td>3.6 s</td><td>2.3 s</td><td>the program from above</td></tr>
+<tr><th scope="row"><code>nbody</code></th><td>3.6 s</td><td>2.3 s</td><td>the program from above</td></tr>
+<tr><th scope="row"><code>wordcount</code></th><td>3.7 s</td><td>2.4 s</td><td>the program from above</td></tr>
 </tbody>
 </table>
 </div>
+<p>These are medians. Some single runs took longer, the slowest 10.3&nbsp;s on one processor.</p>
+<p>After an edit: in a library of 200 generated functions with contracts, the first proof took 5.0&nbsp;s (preview 2: 4.6&nbsp;s). After a change to one line, <code>cargo-rattle prove</code> took 2.8&nbsp;s (preview 2: 4.6&nbsp;s), the median of 3 edits. Both previews ran on the same 4 processors the same day.</p>
+<p><code>cargo-rattle watch</code>, already running in a new package, showed the first line of a type error or a borrow error 0.14&nbsp;s after the save (median of 5 saves each).</p>
 </div>
 </div>
 
@@ -171,10 +186,10 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <ul>
 <li>One source file per program, the same file for <code>rustc</code> and for <code>rattle build</code> (Rust syntax, in a <code>.rs</code> file). Inputs come from files made with fixed seeds. Before the builds are timed, all seven of them (the plain <code>rustc</code> ones too) run on a small input, and before each run stage is timed the builds of that stage run on its input; the script stops if two outputs differ.</li>
 <li>2 warm-up runs that are not counted, then 20 runs of each program and build. In every round the order of all programs and compilers is shuffled. Programs are pinned to one processor.</li>
-<li>Wall clock, and CPU time (user plus system) of the child, from <code>wait4</code>. Median, and the middle half of the runs as the spread. I do not record memory: Linux gives a child the peak of the process that started it, so a small program would show the script’s. The raw samples of every run are in <a href="{{repo}}/tree/3ce2b4f4b1a36d1436bcc9c51d025a87158f4e6e/rattle/benchmarks/rust/results/results.json">the results file</a>.</li>
+<li>Wall clock, and CPU time (user plus system) of the child, from <code>wait4</code>. Median, and the middle half of the runs as the spread. I do not record memory: Linux gives a child the peak of the process that started it, so a small program would show the script’s.</li>
 <li>Rust 1.100.1 (20ddd0171 2026-11-25), stable. “Rust, default” is <code>cargo build --release</code>: <code>opt-level=3</code>, <code>codegen-units=16</code>, no LTO, no overflow checks, unwinding panics, the processor <code>x86-64</code>. The other columns add what they say, through <code>RUSTFLAGS</code> and <code>CARGO_PROFILE_RELEASE_*</code>. Rattle has no flag for the processor and no <code>lto</code>: its package needs AVX2 and <code>-O3</code> optimizes the program with the library.</li>
-<li>Rattle 0.1.0-preview.2, the downloadable package, <code>rattle build --unproved</code> and with <code>-O3</code>. Nothing is proved in a timed build; the proof is timed on its own.</li>
-<li>AMD EPYC 9B45, a virtual machine of a cloud server, in a container that could use 4 processors, Linux 7.0.0. The other containers on the machine were paused for the run, and the machine was 99 percent idle before the first sample; I did not watch it during the run. The load average at the start and the end is in the results file.</li>
+<li>Rattle 0.1.0-preview.3, the downloadable package, <code>rattle build --unproved</code> and with <code>-O3</code>. Nothing is proved in a timed build; the proof is timed on its own.</li>
+<li>AMD EPYC 9B45, a virtual machine of a cloud server, in a container pinned to 4 processors, Linux 7.0.0. Four other containers on the machine were paused for the run; one more kept about one of its 64 processors busy. The load average over the last minute was 2.2 at the start and 1.0 at the end, the benchmark’s own program included.</li>
 </ul>
 <p>This machine does not let me read the processor’s instruction counter, so there are no instruction counts, only time. The spread is the way to see how steady a number is.</p>
 </div>
@@ -187,7 +202,7 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <li>Large programs. Eight programs of 19 to 102 lines each are not a compiler’s test suite, and a build of a big crate may not behave like these.</li>
 <li>Rust’s incremental builds, and Rattle’s. All builds here are cold.</li>
 <li>Memory use.</li>
-<li>Other processors, other operating systems, and more than one thread. Rattle’s package needs AVX2.</li>
+<li>Other processors, more than one thread, and on other operating systems anything but the two Windows build times. Rattle’s package needs AVX2.</li>
 <li>Proofs of larger programs. The programs above have 19 to 102 lines, and the verdict on them says only that they are safe. The two functions with contracts are small.</li>
 <li>Programs written for speed in either language, or with inline assembly, and the ray tracer and zlib examples of the repository, which have their own benchmarks.</li>
 </ul>
@@ -200,6 +215,6 @@ description: Rattle against Rust on eight programs: how long a build takes, how 
 <p>One script, one container file. Unpack the Rattle package, then:</p>
 <pre><code>tar -xf rattle-x86_64-linux.tar.xz
 bash run.sh rattle-x86_64-linux out --runs 20</code></pre>
-<p>It needs Docker and four processors that nothing else uses, and takes about half an hour. It writes <code>out/results.json</code> with every sample, <code>out/tables.txt</code>, and the tables of this page. The script, the programs and the container file are in <a href="{{repo}}/tree/3ce2b4f4b1a36d1436bcc9c51d025a87158f4e6e/rattle/benchmarks/rust">the repository</a>, with the raw results of the run above.</p>
+<p>It needs Docker and four processors that nothing else uses, and takes about a quarter of an hour on the machine above. It writes <code>out/results.json</code> with every sample, <code>out/tables.txt</code>, and the tables of this page. The script, the programs and the container file are in <a href="{{repo}}/tree/{{tag}}/rattle/benchmarks/rust">the repository</a>.</p>
 </div>
 </div>
