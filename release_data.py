@@ -3,7 +3,7 @@
 
 FOLDER holds the archives (four, and AnTT for the Mac if it is part of the release) and the release's SHA256SUMS. Nothing is typed: sizes, both sums, the folder at the top,
 the programs and whether the package can prove come from the archives themselves, and the sums are compared with SHA256SUMS.
-build.py makes releases.json, release.json and the numbers on the pages from these files."""
+The build (scripts/releases.mjs) makes releases.json, release.json and the numbers on the pages from these files."""
 import hashlib, json, pathlib, re, sys, tarfile, zipfile
 
 ROOT = pathlib.Path(__file__).parent

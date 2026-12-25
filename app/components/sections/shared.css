@@ -1,0 +1,20 @@
+/* The stories of the start page: the page itself is the stage. Ink on paper, and the logo's coral only for the mistake
+   and the moment that decides. */
+.story { overflow-x: clip; max-width: calc(64rem + 2 * var(--gutter)); margin-inline: auto; padding: clamp(4rem, 9svh, 6rem) var(--gutter); text-align: center; }
+.story h2 { margin: 0; font-size: clamp(1.875rem, 1.1rem + 2.8vw, 3.25rem); letter-spacing: var(--tracking-title); }
+.story .say { margin: 1.25rem auto 0; max-width: 34rem; font-size: 1.1875rem; line-height: 1.5; color: var(--fg-muted); text-wrap: balance; }
+.story .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.story .stage { position: relative; min-width: 0; }
+.story .picture { cursor: pointer; }
+
+.pause-key {
+  position: absolute; z-index: 5; top: 0.5rem; left: 50%; translate: -50% 0; min-height: 2.75rem; padding-inline: 1rem; border: 0; border-radius: var(--radius-m);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong); color: var(--fg); font: 600 0.9375rem var(--font-text); white-space: nowrap; cursor: pointer;
+}
+.pause-key:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+@media (scripting: none) { .pause-key { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pause-key { display: none; } .story .stage * { transition: none !important; animation: none !important; } }
+@media (width >= 56rem) {
+  .story h2, .story .say { text-align: start; margin-inline: 0; }
+  .story h2 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); }
+}

@@ -4,7 +4,7 @@
 //   node tests/try.mjs OUT_DIR [chromium|firefox|webkit]
 //   SKIP_HEAVY=1 leaves out the two tests that fill the module's memory; BROWSER_PATH names a browser to use.
 //
-// OUT_DIR is the built site (python build.py) with static/try/antt.wasm.gz and std.bin.gz put in out/try/.
+// OUT_DIR is the built site (npm run build) with static/try/antt.wasm.gz and std.bin.gz put in out/try/.
 // Needs Node 22 and Playwright (`npm i playwright`, `npx playwright install chromium firefox webkit`).
 import http from "node:http";
 import fs from "node:fs";
