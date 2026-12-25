@@ -178,17 +178,21 @@ function Install-Rattle {
             if (-not $Version.StartsWith('v')) { $Version = "v$Version" }
         }
 
-        # cargo-rattle is a Python program. The Store's stand-in python.exe fails this test, as it should.
+        # cargo-rattle is a Python program. cargo-rattle.exe finds Python as python.exe on PATH or through the py
+        # launcher, which is all that python.org's installer sets up by default, so either one is enough here.
+        # The Store's stand-in python.exe fails this test, as it should.
         $pythonOk = $false
-        $py = Get-Command python.exe -ErrorAction SilentlyContinue
-        if ($py) {
+        foreach ($try in @(@('python.exe'), @('py.exe', '-3'))) {
+            $py = Get-Command $try[0] -ErrorAction SilentlyContinue
+            if (-not $py) { continue }
+            $more = @($try | Select-Object -Skip 1)
             try {
-                & $py.Source -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>$null | Out-Null
-                $pythonOk = ($LASTEXITCODE -eq 0)
-            } catch { $pythonOk = $false }
+                & $py.Source @more -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' 2>$null | Out-Null
+                if ($LASTEXITCODE -eq 0) { $pythonOk = $true; break }
+            } catch { }
         }
         if (-not $pythonOk) {
-            Stop-Install 'Rattle needs Python 3.11 or newer on your PATH, and there is none. Install it from https://www.python.org/downloads/ (tick "Add python.exe to PATH"), then run this again. Nothing was installed.'
+            Stop-Install 'Rattle needs Python 3.11 or newer, as python.exe on your PATH or through the py launcher, and there is none. Install it from https://www.python.org/downloads/, then run this again. Nothing was installed.'
         }
 
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
