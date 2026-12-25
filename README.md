@@ -1,6 +1,6 @@
 # The website of Rattle
 
-This is the source of <https://rattle-foundation.github.io>, the website of [rattle-foundation/rattle](https://github.com/rattle-foundation/rattle), an independent community project that isn't affiliated with Anthropic.
+This is the source of <https://rattlefoundation.org>, the website of [rattle-foundation/rattle](https://github.com/rattle-foundation/rattle), an independent community project that isn't affiliated with Anthropic.
 
 It is plain HTML and one style sheet. The only script is `static/try/try.js`, on the page `/check/`, which runs the AnTT proof checker in a worker of the visitor's tab; `check.py` allows that script and no other. A page loads nothing from another server.
 

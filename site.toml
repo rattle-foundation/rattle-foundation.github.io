@@ -13,7 +13,7 @@ try_commit = "9e688268cc77"
 
 # The files of each release are in data/releases/TAG.json (python release_data.py makes them from the files). Only the tag is named here.
 
-url = "https://rattle-foundation.github.io"
+url = "https://rattlefoundation.org"
 repo = "https://github.com/rattle-foundation/rattle"
 siterepo = "https://github.com/rattle-foundation/rattle-foundation.github.io"
 chat = "https://discord.gg/AAUDYuWYb2"

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Installs Rattle for the current user. No root, no sudo, no telemetry.
 #
-#   curl -fsSL https://rattle-foundation.github.io/install.sh | sh
-#   curl -fsSL https://rattle-foundation.github.io/install.sh | sh -s -- --help
+#   curl -fsSL https://rattlefoundation.org/install.sh | sh
+#   curl -fsSL https://rattlefoundation.org/install.sh | sh -s -- --help
 #
 # What it does: it reads which release is current from SITE/release.json, downloads that
 # archive from the project's GitHub release, compares its sha256 with release.json and with
@@ -15,7 +15,7 @@
 # The whole script is one function that is called in the last line, so a download that is cut
 # short runs nothing.
 
-SITE_DEFAULT="https://rattle-foundation.github.io"
+SITE_DEFAULT="https://rattlefoundation.org"
 REPO_DEFAULT="https://github.com/rattle-foundation/rattle"
 MARKER="# added by the Rattle installer"
 OURS=".rattle-installer"
@@ -29,7 +29,7 @@ usage() {
     cat <<'EOF'
 Installs Rattle for your user, with no root. It keeps every version it installed.
 
-  curl -fsSL https://rattle-foundation.github.io/install.sh | sh -s -- [OPTIONS]
+  curl -fsSL https://rattlefoundation.org/install.sh | sh -s -- [OPTIONS]
 
 Options:
   --version TAG      Install this release (for example v0.1.0-preview.1). A version
