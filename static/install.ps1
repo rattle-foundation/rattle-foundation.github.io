@@ -1,11 +1,11 @@
 # Installs Rattle for the current user. No administrator rights, no telemetry.
 #
-#   irm https://rattle-foundation.github.io/install.ps1 | iex
+#   irm https://rattlefoundation.org/install.ps1 | iex
 #
 # With options (Windows PowerShell 5.1 and PowerShell 7):
 #
-#   & ([scriptblock]::Create((irm https://rattle-foundation.github.io/install.ps1))) -Version v0.1.0-preview.1
-#   & ([scriptblock]::Create((irm https://rattle-foundation.github.io/install.ps1))) -Uninstall
+#   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0-preview.1
+#   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Uninstall
 #
 # What it does: it reads which release is current from SITE/release.json, downloads that
 # archive from the project's GitHub release, compares its sha256 with release.json and with
@@ -28,7 +28,7 @@ function Install-Rattle {
     )
 
     $ErrorActionPreference = 'Stop'
-    $siteDefault = 'https://rattle-foundation.github.io'
+    $siteDefault = 'https://rattlefoundation.org'
     $repoDefault = 'https://github.com/rattle-foundation/rattle'
 
     function Say([string]$m) { Write-Host $m }
@@ -94,10 +94,10 @@ function Install-Rattle {
         if ($Help) {
             Say 'Installs Rattle for your user, without administrator rights. It keeps every version it installed.'
             Say ''
-            Say '  irm https://rattle-foundation.github.io/install.ps1 | iex'
+            Say '  irm https://rattlefoundation.org/install.ps1 | iex'
             Say ''
             Say 'With options, in the same window:'
-            Say '  & ([scriptblock]::Create((irm https://rattle-foundation.github.io/install.ps1))) -Version v0.1.0-preview.1'
+            Say '  & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0-preview.1'
             Say ''
             Say 'Options:'
             Say '  -Version TAG     Install this release (for example v0.1.0-preview.1). A version that'

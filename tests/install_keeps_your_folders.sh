@@ -13,7 +13,7 @@ for sh in "$@"; do
   STAGE=/home/u/mine BASE=/home/u/mine TMPDIR=/home/u/mine TEMP=/home/u/mine $sh $S --no-modify-path > /tmp/o3 2>&1; echo "  STAGE, BASE, TMPDIR, TEMP set: exit $?"; look "after it"
   /home/u/.rattle/current/cargo-rattle --version 2>&1 | head -1 | sed 's/^/  works: /'
   rm -rf /home/u/.rattle
-  TMP=/home/u/mine RATTLE_DOWNLOAD_BASE=https://rattle-foundation.github.io/nowhere $sh $S --no-modify-path > /tmp/o4 2>&1; echo "  a run that breaks off: exit $? ($(tail -1 /tmp/o4 | cut -c1-90))"; look "after a run that broke off, TMP set"
+  TMP=/home/u/mine RATTLE_DOWNLOAD_BASE=https://rattlefoundation.org/nowhere $sh $S --no-modify-path > /tmp/o4 2>&1; echo "  a run that breaks off: exit $? ($(tail -1 /tmp/o4 | cut -c1-90))"; look "after a run that broke off, TMP set"
   ls -A /home/u/.rattle 2>/dev/null | sed 's/^/  left behind: /'
   mkdir -p /home/u/mine/deep; echo precious > /home/u/mine/deep/file
   TMP=/home/u/mine timeout -s INT 3 $sh $S --no-modify-path > /tmp/o5 2>&1; echo "  stopped after 3 s: exit $?"; look "after a stop"; ls -A /home/u/.rattle/versions 2>/dev/null | sed 's/^/  left behind: /'
