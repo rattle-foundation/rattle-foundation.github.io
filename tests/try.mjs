@@ -2,6 +2,7 @@
 // Everything else must read "No verdict" (or "Refused" where the checker refuses), and never "Accepted".
 //
 //   node tests/try.mjs OUT_DIR [chromium|firefox|webkit]
+//   SKIP_HEAVY=1 leaves out the two tests that fill the module's memory; BROWSER_PATH names a browser to use.
 //
 // OUT_DIR is the built site (python build.py) with static/try/antt.wasm.gz and std.bin.gz put in out/try/.
 // Needs Node 22 and Playwright (`npm i playwright`, `npx playwright install chromium firefox webkit`).
@@ -32,7 +33,7 @@ const wide = (n) => header + Array.from({ length: n }, (_, i) => `d${i} : ℕ\nd
 
 const failures = [];
 const ok = (cond, what) => { console.log(`${cond ? "ok  " : "FAIL"} ${what}`); if (!cond) failures.push(what); };
-const browser = await playwright[which].launch();
+const browser = await playwright[which].launch(process.env.BROWSER_PATH ? { executablePath: process.env.BROWSER_PATH } : {});
 
 async function open(setup) {
   const context = await browser.newContext();
@@ -63,7 +64,7 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
 }
 
 // 2. a limit: a text nested far deeper than the stack. Whatever ends it (the checker's own refusal or the browser's call stack), it is no verdict.
-{
+if (!process.env.SKIP_HEAVY) {
   const page = await open();
   await put(page, deep(30000)); await page.click("#check");
   const r = await waitVerdict(page);
@@ -75,7 +76,7 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
 }
 
 // 3. the memory limit: a text that needs more than the module may hold
-{
+if (!process.env.SKIP_HEAVY) {
   const page = await open();
   // a text of some megabytes: the editor is hidden while it is set, or the browser spends minutes laying it out
   await page.evaluate((t) => { const e = document.getElementById("source"); e.style.display = "none"; e.value = t; document.getElementById("check").click(); }, wide(200000));
@@ -143,7 +144,7 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   await page.click("#source"); await page.keyboard.press("End"); await page.keyboard.type(" ");
   ok(await shown(page) === null, "(a) after an edit the verdict is gone");
   ok((await page.textContent("#progress")).startsWith("The text has changed"), "(a) and the page says that the text has changed");
-  await page.click("[data-example=wrong]");
+  await page.click("#examples button[data-id=false]");
   ok(await shown(page) === null, "(a) loading an example clears the verdict");
   await page.context().close();
 }
@@ -152,8 +153,8 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   await put(page, right); await page.click("#check");
   // while it runs: the editor is read-only, the examples are disabled, and clicking them (even by script) changes nothing
   ok(await page.evaluate(() => document.getElementById("source").readOnly), "(b) the editor is read-only while a check runs");
-  ok(await page.evaluate(() => [...document.querySelectorAll("[data-example]")].every((b) => b.disabled)), "(b) the example buttons are disabled while a check runs");
-  await page.evaluate(() => document.querySelector("[data-example=wrong]").click());
+  ok(await page.evaluate(() => [...document.querySelectorAll("#examples button")].every((b) => b.disabled)), "(b) the example buttons are disabled while a check runs");
+  await page.evaluate(() => document.querySelector("#examples button[data-id=false]").click());
   await page.focus("#source"); await page.keyboard.type("xyz");
   ok(await page.evaluate((t) => document.getElementById("source").value === t, right), "(b) the text did not change while the check ran");
   const r = await waitVerdict(page);
@@ -169,7 +170,7 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   ok(await answer("") === "Nothing to check.", "an empty text: nothing to check");
   ok(await answer("-- only a comment\n") === "Nothing to check.", "only a comment: nothing to check");
   ok(await answer("from std.Nat use ℕ\n") === "Nothing to check.", "only imports: nothing to check");
-  ok(await answer(header + "h : (n : ℕ) → n + zero ≡ n\nh n = ?x\n") === "Refused.", "a hole is refused");
+  ok(await answer(header + "h : (n : ℕ) → n + zero ≡ n\nh n = ?x\n") === "Not finished.", "a hole is \"Not finished\", not a yes");
   ok(await answer(header + "axiom bad : (n : ℕ) → n + suc zero ≡ n\n") !== "Accepted.", "an axiom is not accepted");
   ok(await answer("from std.Nope use Foo\n\nx : Foo\nx = Foo\n") === "Refused.", "a module that is not there is refused");
   ok(await answer(header + "x : ℕ\nx = zero\n\uFFFE\n") === "Refused.", "a character that is not one is refused");
@@ -186,6 +187,133 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
   ok(await answer(fact("a + b")) === "Refused.", "a wrong fact about 32-bit numbers is refused");
   ok(/`a` = `\d+`, `b` = `\d+`/.test(await page.textContent("#said")), "and the checker names numbers for which it fails");
   await page.context().close();
+}
+
+// 10. the examples: each answers as its caption says, and only the true ones are accepted
+{
+  const page = await open();
+  const want = { true: "Accepted.", false: "Refused.", hole: "Not finished.", induction: "Accepted.", index: "Accepted." };
+  for (const [id, verdict] of Object.entries(want)) {
+    await page.click(`#examples button[data-id=${id}]`);
+    ok(await page.getAttribute(`#examples button[data-id=${id}]`, "aria-pressed") === "true", `example ${id} is marked as chosen`);
+    await page.click("#check");
+    ok(await waitVerdict(page) === verdict, `example ${id} answers "${verdict}"`);
+    await page.waitForFunction(() => !document.getElementById("check").disabled);
+  }
+  // the refusal names numbers; the hole shows its goal
+  await page.click("#examples button[data-id=false]"); await page.click("#check"); await waitVerdict(page);
+  ok(/`a` = `0`/.test(await page.textContent("#said")) || /`b` = `\d+`/.test(await page.textContent("#said")), "the false example's refusal names numbers");
+  await page.context().close();
+}
+
+// 11. a link carries a text in its fragment: it is shown, not checked, never requested, and it survives a round trip
+{
+  const seen = [];
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  page.on("request", (r) => seen.push(r.url()));
+  await page.goto(`${base}/check/`);
+  const own = header + "-- größer ∀ ≡ → ß\nx : ℕ\nx = suc zero\n";
+  await put(page, own);
+  await page.evaluate(() => { document.getElementById("source").dispatchEvent(new Event("input")); });
+  await page.click("#share");
+  await page.waitForFunction(() => document.getElementById("shared").textContent !== "");
+  const link = page.url();
+  ok(/#t=[\w-]+$/.test(link), "Copy a link puts the text after #t= in the address");
+  const other = await context.newPage();
+  other.on("request", (r) => seen.push(r.url()));
+  await other.goto(link);
+  ok(await other.evaluate((t) => document.getElementById("source").value === t, own), "the link brings the text back, signs and all");
+  ok(await shown(other) === null, "a text from a link is not checked by itself");
+  ok(!seen.some((u) => u.includes("antt.wasm") || u.includes("t=")), "no checker was fetched, and the text was in no request");
+  ok((await other.textContent("#about")).includes("came from a link"), "the page says that the text came from a link");
+  const broken = await context.newPage();
+  await broken.goto(`${base}/check/#t=%%%`);
+  ok((await broken.textContent("#about")).includes("could not be read"), "a damaged link says so and loads no text");
+  const named = await context.newPage();
+  await named.goto(`${base}/check/#e=hole`);
+  ok(await named.getAttribute("#examples button[data-id=hole]", "aria-pressed") === "true", "#e=NAME chooses that example");
+  await context.close();
+}
+
+// 12. nothing goes to anybody but this site, and a second visit downloads nothing
+{
+  const seen = [];
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  page.on("request", (r) => seen.push(r.url()));
+  await page.goto(`${base}/check/`);
+  await page.click("#check");
+  ok(await waitVerdict(page) === "Accepted.", "setup: first visit");
+  ok(seen.every((u) => u.startsWith(base) || u.startsWith("data:") || u.startsWith("blob:")), "every request of the first visit goes to this site");
+  const first = seen.filter((u) => u.includes(".gz")).length;
+  ok(first === 2, `the first visit fetches the two files (${first})`);
+  seen.length = 0;
+  const again = await context.newPage();
+  again.on("request", (r) => seen.push(r.url()));
+  await again.goto(`${base}/check/`);
+  await again.click("#check");
+  const early = await again.evaluate(() => document.getElementById("progress").textContent);
+  ok(await waitVerdict(again) === "Accepted.", "the second visit answers");
+  ok(!seen.some((u) => u.includes(".gz")), "the second visit fetches neither file");
+  await context.close();
+}
+
+// 13. a file that has the right size but is not the file that the page was made for is not used and not kept
+{
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route("**/try/std.bin.gz*", async (route) => {
+    const response = await route.fetch();
+    const body = Buffer.from(await response.body());
+    body[Math.floor(body.length / 2)] ^= 1;
+    await route.fulfill({ response, body });
+  });
+  await page.goto(`${base}/check/`);
+  await page.click("#check");
+  const r = await waitVerdict(page, 120000);
+  ok(r === "The checker did not load.", `a changed library file gives no verdict (got ${r})`);
+  const kept = await page.evaluate(async () => { for (const k of await caches.keys()) { const c = await caches.open(k); if ((await c.keys()).some((q) => q.url.includes("std.bin"))) return true; } return false; });
+  ok(!kept, "and the changed file is not kept");
+  await context.close();
+}
+
+// 14. keyboard alone: Tab reaches an example, Space chooses it, Tab on to Check, Enter checks
+{
+  const page = await open();
+  await page.keyboard.press("Tab");
+  const names = [];
+  for (let i = 0; i < 40 && !(await page.evaluate(() => document.activeElement?.id === "examples" || document.activeElement?.dataset?.id === "hole")); i++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  ok(await page.getAttribute("#examples button[data-id=hole]", "aria-pressed") === "true", "Space on an example chooses it");
+  while (!(await page.evaluate(() => document.activeElement?.id === "check"))) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  ok(await waitVerdict(page) === "Not finished.", "Enter on Check checks the chosen example");
+  await page.context().close();
+}
+
+// 15. what the page does with answers that the checker could give: a stand-in worker answers, so that exit status 0 can come with any text
+{
+  const stub = (status, text) => `onmessage = ({ data }) => postMessage({ type: "done", id: data.id, status: ${status}, text: ${JSON.stringify(text)}, ms: 5 });`;
+  const cases = [
+    [0, "", "No verdict.", "exit status 0 without the summary line is no verdict"],
+    [0, "x: 1 declaration(s) admitted, 0 rejected, 1 with holes; from the cache", "No verdict.", "exit status 0 with a hole is no verdict"],
+    [0, "x: 1 declaration(s) admitted, 0 rejected, 0 with holes, 1 axiom", "No verdict.", "exit status 0 with an axiom is no verdict"],
+    [0, "x: 2 declaration(s) admitted, 0 rejected, 0 with holes; ok", "Accepted.", "exit status 0 with the summary and nothing open is accepted"],
+    [1, "x: 1 declaration(s) admitted, 0 rejected, 1 with holes; ok", "Not finished.", "exit status 1 with only a hole is not finished"],
+    [1, "x: 1 declaration(s) admitted, 1 rejected, 0 with holes; ok", "Refused.", "exit status 1 with a rejection is refused"],
+    [1, "no summary at all", "Refused.", "exit status 1 without a summary is refused, never accepted"],
+    [3, "x: out of memory", "No verdict.", "exit status 3 is no verdict"],
+    [2, "usage", "No verdict.", "exit status 2 is no verdict"],
+    [null, "", "No verdict.", "a trap is no verdict"],
+  ];
+  for (const [status, text, want, what] of cases) {
+    const page = await open(async (p) => { await p.route("**/try/worker.js*", (r) => r.fulfill({ contentType: "text/javascript", body: stub(status, text) })); });
+    await page.click("#check");
+    const r = await waitVerdict(page, 30000);
+    ok(r === want, `${what} (got ${r})`);
+    await page.context().close();
+  }
 }
 
 await browser.close();

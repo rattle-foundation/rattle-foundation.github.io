@@ -44,6 +44,27 @@ ICONS = {
 }
 
 
+def try_files():
+    """The files of the /try/ page: (name, size, SHA-256) from try-files.txt, the one list that fetch.py and the page share."""
+    rows = []
+    for line in (ROOT / "try-files.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, size, sha, _ = line.split()
+            rows.append((name, int(size), sha))
+    return rows
+
+
+# What the check page says about its files comes from the same list, so that it is true of the files that are served:
+# the sizes (for a progress bar that ends at the real total) and a version (the browser's copy is replaced when a file changes).
+_rows = try_files()
+SITE["try_bytes"] = str(sum(r[1] for r in _rows))
+SITE["try_wasm_bytes"] = str(next(r[1] for r in _rows if r[0] == "antt.wasm.gz"))
+SITE["try_pack_bytes"] = str(next(r[1] for r in _rows if r[0] == "std.bin.gz"))
+SITE["try_wasm_sha"] = next(r[2] for r in _rows if r[0] == "antt.wasm.gz")
+SITE["try_pack_sha"] = next(r[2] for r in _rows if r[0] == "std.bin.gz")
+SITE["try_mb"] = str(round(sum(r[1] for r in _rows) / 1e6))
+SITE["try_version"] = hashlib.sha256("".join(r[2] for r in _rows).encode()).hexdigest()[:12]
+
 # One switch in site.toml: try = false leaves out the page /check/, its menu entry and the files of /try/.
 TRY = SITE.get("try", True)
 if not TRY:
