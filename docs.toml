@@ -1,0 +1,69 @@
+# The pages of /docs/, in the order in which a reader meets them. The text of each page is the Markdown file `file` of
+# rattle-foundation/rattle at the `tag` of site.toml, so a new release needs no change here unless a file moves.
+# `url` is the address under /docs/, `name` the entry in the menu, `about` one line for the start page and search engines.
+
+[[group]]
+name = "Start"
+pages = [
+  { url = "first-proof", file = "rattle/docs/FIRST-PROOF.md", name = "Your first proof", about = "From the download to a function that the compiler has proved." },
+  { url = "guide", file = "rattle/docs/GUIDE.md", name = "Guide for Rust programmers", about = "What is like Rust, what differs, and how contracts and proofs work." },
+  { url = "windows", file = "rattle/docs/windows.md", name = "Rattle on Windows", about = "Get the compiler onto Windows, and what does not work there yet." },
+]
+
+[[group]]
+name = "The language"
+pages = [
+  { url = "language", file = "rattle/docs/language/README.md", name = "About the reference", about = "How the pages on each construct are written and what their labels mean." },
+  { url = "language/functions", file = "rattle/docs/language/functions.md", name = "Functions and contracts", about = "Calls, `requires` and `ensures`, and what a caller has to show." },
+  { url = "language/integers", file = "rattle/docs/language/integers.md", name = "Integers and overflow", about = "The integer types and what happens when a result does not fit." },
+  { url = "language/let-and-patterns", file = "rattle/docs/language/let-and-patterns.md", name = "let and patterns", about = "Bindings and patterns, in `let`, `match`, loops and parameters." },
+  { url = "language/if-and-match", file = "rattle/docs/language/if-and-match.md", name = "if and match", about = "Choosing between blocks by a condition or a pattern." },
+  { url = "language/loops", file = "rattle/docs/language/loops.md", name = "Loops", about = "`while`, `loop`, `for`, and where the invariant of a proof goes." },
+  { url = "language/structs-and-enums", file = "rattle/docs/language/structs-and-enums.md", name = "Structs and enums", about = "Fields, variants, and the contracts a type can carry." },
+  { url = "language/traits-and-generics", file = "rattle/docs/language/traits-and-generics.md", name = "Traits and generics", about = "Traits, bounds, `impl Trait`, `dyn Trait` and associated types." },
+  { url = "language/closures", file = "rattle/docs/language/closures.md", name = "Closures", about = "Inline functions, their captures and their types." },
+  { url = "language/iterators", file = "rattle/docs/language/iterators.md", name = "Iterators", about = "The `Iterator` trait and the adapters of the standard library." },
+  { url = "language/option-and-result", file = "rattle/docs/language/option-and-result.md", name = "Option, Result and ?", about = "Missing values and failures, without null or exceptions." },
+  { url = "language/references", file = "rattle/docs/language/references.md", name = "References and borrowing", about = "`&` and `&mut`, and what a contract can say about them." },
+  { url = "language/slices-and-vectors", file = "rattle/docs/language/slices-and-vectors.md", name = "Arrays, slices and Vec", about = "Runs of items, indexing, and what the compiler asks you to show." },
+  { url = "language/strings", file = "rattle/docs/language/strings.md", name = "Strings and text", about = "`&str` and `String`, both holding UTF-8." },
+  { url = "language/modules", file = "rattle/docs/language/modules.md", name = "Modules and visibility", about = "Modules, paths, `use` and `pub`, and what each item can see." },
+  { url = "language/unsafe", file = "rattle/docs/language/unsafe.md", name = "unsafe", about = "What needs `unsafe`, and what the author then answers for." },
+]
+
+[[group]]
+name = "Proving"
+pages = [
+  { url = "reference", file = "rattle/docs/REFERENCE.md", name = "Rattle reference", about = "Crates, build rules, contracts, proofs, and what is missing." },
+  { url = "by-hand", file = "rattle/docs/BY_HAND.md", name = "A proof by hand", about = "Prove code that follows a raw pointer, step by step in separation logic." },
+]
+
+[[group]]
+name = "Tools and libraries"
+pages = [
+  { url = "packages", file = "stack/cargo-rattle/GUIDE.md", name = "Packages with cargo rattle", about = "From an empty folder to a package that you can pack, use and publish." },
+  { url = "libraries", file = "stack/README.md", name = "The libraries", about = "The libraries for building apps in Rattle, and how far each is proved." },
+  { url = "web-app", file = "stack/GUIDE.md", name = "Build a web app", about = "A page, a JSON API, a form, a login and PostgreSQL, step by step." },
+  { url = "package-layout", file = "rattle/docs/package-layout.md", name = "Layout of the downloads", about = "What is in a release, for tools that install it." },
+]
+
+[[group]]
+name = "AnTT, the proof language"
+pages = [
+  { url = "antt", file = "antt/docs/overview.md", name = "Overview of AnTT", about = "The type theory, the libraries and the parts of the checker." },
+  { url = "antt/first-proof", file = "antt/docs/first-proof.md", name = "Your first proof in AnTT", about = "Write a definition, prove two facts about it and check them." },
+  { url = "antt/second-proof", file = "antt/docs/second-proof.md", name = "Your second proof", about = "Prove a fact about two lists without knowing either." },
+  { url = "antt/primer", file = "antt/docs/primer.md", name = "Primer", about = "The language, the proof loop, holes and tactics in one place." },
+  { url = "antt/reading-errors", file = "antt/docs/reading-errors.md", name = "Reading an error", about = "What the first line of an error says, with examples to try." },
+  { url = "antt/slow-checks", file = "antt/docs/slow-checks.md", name = "When a check is slow", about = "What to do when a check takes long or stops at a limit." },
+  { url = "antt/editor-setup", file = "antt/docs/editor-setup.md", name = "VS Code and Zed", about = "Set up the language server of AnTT in an editor on macOS." },
+]
+
+[[group]]
+name = "What a proof means"
+pages = [
+  { url = "what-is-proved", file = "rattle/docs/WHAT-IS-PROVED.md", name = "What “proved” means", about = "What you get when the compiler prints Proved, and what you trust." },
+  { url = "threat-model", file = "rattle/docs/THREAT_MODEL.md", name = "Threat model", about = "What a verified build guarantees, against whom, and what is trusted." },
+  { url = "platforms", file = "docs/platforms.md", name = "Platforms and proof levels", about = "How far a proof reaches on each platform." },
+  { url = "what-accepted-says", file = "antt/docs/what-accepted-says.md", name = "What “accepted” says", about = "What a yes of the AnTT checker rests on, and what the cache adds." },
+]

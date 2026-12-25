@@ -23,10 +23,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The Markdown reader of /docs/, by version and hash. The docs themselves are read from the release's tag (docs.py).
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet --require-hashes --only-binary=:all: -r requirements.txt
       - run: python3 fetch.py
-      - run: python3 build.py
-      - run: python3 check.py --links
-      - run: python3 layout.py
+      - run: .venv/bin/python build.py
+      - run: .venv/bin/python check.py --links
+      - run: .venv/bin/python layout.py
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:

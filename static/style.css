@@ -65,10 +65,10 @@ a { color: inherit; text-decoration-color: var(--text-secondary); text-decoratio
 header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2.5rem; padding-block: 1.75rem 1.25rem; }
 .logo { display: block; padding-block: .75rem; }
 .logo img { display: block; width: 9.5rem; height: auto; }
-nav ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 0 1.5rem; }
-nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
-nav a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 2px; text-underline-offset: .4em; }
-@media (hover: hover) { nav a:hover { text-decoration: underline; text-underline-offset: .4em; } }
+header nav ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; gap: 0 1.5rem; }
+header nav a { display: flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+header nav a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 2px; text-underline-offset: .4em; }
+@media (hover: hover) { header nav a:hover { text-decoration: underline; text-underline-offset: .4em; } }
 
 /* First screen */
 .first { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 2rem 4rem; padding-block: 2rem 3.25rem; }
@@ -200,6 +200,7 @@ footer li a { display: block; padding-block: .5rem; }
 
 @media (max-width: 52rem) {
   header { padding-block: 1.25rem .5rem; }
+  header nav ul { gap: 0 1rem; }
   .first { grid-template-columns: minmax(0, 1fr); padding-block: 1.25rem 2.5rem; }
   /* one row, from edge to edge */
   .get { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
@@ -220,8 +221,8 @@ footer li a { display: block; padding-block: .5rem; }
   h1 { font-size: clamp(1.75rem, 9vw, 2.125rem); }
   .opening h1 { font-size: 1.875rem; }
   .lede { font-size: 1.125rem; }
-  nav { width: 100%; }
-  nav ul { gap: 0 .5rem; justify-content: space-between; font-size: .9375rem; }
+  header nav { width: 100%; }
+  header nav ul { gap: 0 .25rem; justify-content: space-between; font-size: .875rem; }
   table { font-size: .9375rem; }
   th, td { padding-inline-end: .75rem; }
   td code { white-space: normal; overflow-wrap: anywhere; }
@@ -242,7 +243,7 @@ footer li a { display: block; padding-block: .5rem; }
   pre { font-size: clamp(.75rem, 3.3vw, .875rem); margin-inline: -1rem; border-inline: 0; border-radius: 0; }
 }
 @media (max-width: 22rem) {
-  nav ul { gap: 0 .25rem; font-size: .84375rem; }
+  header nav ul { gap: 0 .125rem; font-size: .78125rem; }
 }
 
 /* The one line to install: it wraps on a phone, and still copies as one line */
@@ -282,7 +283,7 @@ main .page > ul li + li { margin-block-start: .5rem; }
 @media (hover: hover) { .tour h2 a:hover { text-decoration: underline; } }
 .tour p { margin-block-start: .25rem; color: var(--text-secondary); max-width: 40rem; text-wrap: pretty; }
 @media (max-width: 34rem) {
-  nav li:last-child, nav .wide { display: none; }
+  header nav li:last-child, header nav .wide { display: none; }
   .steps ul { grid-template-columns: minmax(0, 1fr); }
   .steps li:last-child { text-align: start; }
   .tour li { grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: .5rem; }
@@ -340,3 +341,73 @@ progress::-moz-progress-bar { background: var(--text); }
 }
 /* the stage ends with a line of its own: the first section after it needs none */
 .stage + .page > section:first-child { border-block-start: 0; }
+
+/* The documentation: the menu beside the text, and behind one button where there is no room beside it */
+.docs { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 0 3rem; padding-block: 1.5rem 3rem; }
+.docmenu { display: none; }
+.docside { position: sticky; inset-block-start: 0; align-self: start; max-height: 100vh; overflow-y: auto; font-size: .9375rem; }
+.docside :focus-visible { outline-offset: -2px; } /* the column scrolls, so a ring outside of it would be cut off */
+.docnav ul { list-style: none; padding: 0; margin: 0; }
+.docnav a { display: flex; align-items: center; min-height: 2.25rem; padding-block: .25rem; line-height: 1.35; text-decoration: none; color: var(--text-secondary); }
+.docnav a[aria-current] { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .3em; }
+@media (hover: hover) { .docnav a:hover { color: var(--text); text-decoration: underline; } }
+.docnav details { margin: 0; border-block-start: 1px solid var(--line); }
+.docnav summary { color: var(--text); font-weight: 600; }
+.docmenu[open] .docnav details:not([open]) > summary::before { content: "+"; } /* not the sign of the open menu around it */
+.docnav details ul { padding-block-end: .5rem; padding-inline-start: 1.125rem; }
+
+.doc { min-width: 0; }
+.doc > * + * { margin-block-start: 1rem; }
+.doc > .crumb { margin: 0; }
+.doc > .crumb + h1 { margin-block-start: .25rem; }
+.doc h1 { font-size: 2.25rem; }
+.doc > p, .doc > ul, .doc > ol, .doc > blockquote { max-width: 42rem; }
+.doc p { text-wrap: pretty; }
+.doc > .release { font-size: .9375rem; color: var(--text-secondary); }
+.doc ul, .doc ol { padding-inline-start: 1.25rem; }
+.doc li + li { margin-block-start: .4rem; }
+.doc li > * + * { margin-block-start: .5rem; }
+.doc :is(p, li, h1, h2, h3, h4, a, td, th) { overflow-wrap: break-word; }
+.doc :not(pre) > code { overflow-wrap: anywhere; }
+.doc blockquote { margin-inline: 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--line); }
+.doc blockquote > * + * { margin-block-start: .75rem; }
+.doc hr { border: 0; border-block-start: 1px solid var(--line); margin-block: 2rem; }
+.doc h2, .doc h3 { font-family: Title, Georgia, serif; font-weight: 700; font-size: 1.5rem; line-height: 1.2; text-wrap: balance; }
+.doc h3, .doc h4, .doc h5 { font-family: inherit; font-size: 1.1875rem; font-weight: 600; line-height: 1.3; margin: 0; }
+.doc h4, .doc h5 { font-size: 1.0625rem; }
+.doc .head { display: flex; align-items: baseline; gap: .5rem; }
+.doc > .head.h2 { margin-block-start: 2.75rem; }
+.doc > .head.h3, .doc > .head.h4 { margin-block-start: 2rem; }
+.head h2, .head h3, .head h4, .head h5 { min-width: 0; }
+.anchor { flex: none; min-width: 1.5rem; text-align: center; text-decoration: none; color: var(--text-secondary); }
+@media (hover: hover) and (pointer: fine) { .anchor { opacity: 0; } .head:hover .anchor, .anchor:focus-visible { opacity: 1; } }
+.rule { display: block; font: 400 .75rem/1.6 var(--code); color: var(--text-secondary); }
+.doc .scroll { max-width: 100%; }
+.doc table { font-size: .9375rem; }
+.doc td, .doc th { min-width: 6rem; }
+.doc td code { white-space: normal; overflow-wrap: break-word; }
+.doc > .toc { border-block: 1px solid var(--line); margin-block-start: 1.5rem; }
+.toc summary { font-weight: 600; color: var(--text); }
+.toc ul { list-style: none; margin: 0; }
+.doc .toc ul { padding-inline-start: 1.125rem; padding-block-end: .75rem; }
+.doc .toc li { margin: 0; }
+.toc li.h3 { padding-inline-start: 1.25rem; }
+.toc a { display: block; padding-block: .25rem; }
+.doc > .steps { margin-block: 3.5rem 0; }
+.index { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 3rem; }
+.index li a { font-weight: 600; }
+.index p { margin-block-start: .25rem; font-size: .9375rem; line-height: 1.45; color: var(--text-secondary); text-wrap: pretty; }
+.opening .row { margin-block-start: 1.75rem; }
+.opening .row .button { font-size: 1rem; padding: .5rem 1.125rem; min-height: 2.75rem; }
+@media (max-width: 52rem) {
+  .docs { grid-template-columns: minmax(0, 1fr); padding-block-start: .5rem; }
+  .docside { display: none; }
+  .docmenu { display: block; border-block: 1px solid var(--line); margin-block: 0 1.5rem; }
+  .docmenu > summary { color: var(--text); font-weight: 600; }
+  .docnav a { min-height: 2.75rem; }
+  .toc a { padding-block: .5rem; }
+}
+@media (max-width: 34rem) {
+  .doc h1 { font-size: 1.875rem; }
+  .index { grid-template-columns: minmax(0, 1fr); }
+}
