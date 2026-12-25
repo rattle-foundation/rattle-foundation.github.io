@@ -1,6 +1,6 @@
 title: Check an AnTT proof in your browser
 script: /try/try.js
-description: Check a small AnTT proof here, with nothing to install. The proof checker runs in your browser, and your text is sent nowhere. One theorem is right, one is wrong.
+description: Check a small AnTT proof here, with nothing to install. The checker runs in your browser and your text is sent nowhere. Try a true claim, a false one and a hole.
 
 <div class="page">
 <div class="opening">
@@ -11,31 +11,40 @@ description: Check a small AnTT proof here, with nothing to install. The proof c
 
 <div class="stage">
 <div class="page">
-<h2>One theorem is right, one is wrong.</h2>
-<p class="lede">Both say something about adding to a natural number <code>n</code>. Load one, press Check, and read what the checker answers.</p>
+<h2>Pick a claim, then check it.</h2>
+<p class="lede">Each one is a short AnTT text. Pick one, press Check, and read what the checker answers. Then change it.</p>
 
-<div class="try" id="try" data-megabytes="{{try_mb}}">
-<div class="row" role="group" aria-label="Examples">
-<button type="button" class="second" data-example="right">Load the right theorem</button>
-<button type="button" class="second" data-example="wrong">Load the wrong theorem</button>
-</div>
+<div class="try" id="try" data-version="{{try_version}}" data-bytes="{{try_bytes}}" data-wasm-bytes="{{try_wasm_bytes}}" data-wasm-sha="{{try_wasm_sha}}" data-pack-bytes="{{try_pack_bytes}}" data-pack-sha="{{try_pack_sha}}">
+<ul class="examples" id="examples" aria-label="Examples"></ul>
+<p class="about" id="about"></p>
 <label for="source">Your AnTT text</label>
-<textarea id="source" class="editor" rows="9" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">from std.Nat use ℕ, zero, ◌+◌
-from std.Path use refl, ◌≡◌
+<textarea id="source" class="editor" rows="14" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use leb
+from std.Bool use cond
 
-add-zero : (n : ℕ) → n + zero ≡ n
-add-zero n = refl
+-- fn larger(a: u32, b: u32) -&gt; u32 { if a &lt;= b { b } else { a } }
+larger : ℕ → ℕ → ℕ
+larger a b = cond (leb a b) b a
+
+-- For every a and b, the result is at least both.
+larger_is : (a b : ℕ) → (a ≤ larger a b) × (b ≤ larger a b)
+unfolding larger
+larger_is a b = grind
 </textarea>
 <div class="row">
 <button type="button" class="button" id="check">Check</button>
 <button type="button" class="second" id="stop" disabled>Stop</button>
+<button type="button" class="second" id="share">Copy a link to this text</button>
 </div>
-<p class="progress" id="progress" role="status">The first check loads {{try_mb}} MB, once. The browser keeps it.</p>
+<p class="note-share" id="shared" role="status"></p>
+<progress id="bar" max="1" value="0" hidden aria-label="Loading the checker"></progress>
+<p class="progress" id="progress" role="status">The first check loads {{try_mb}} MB from this site, once. Your browser keeps the files, so the next visit loads nothing.</p>
 <div class="verdict" id="verdict" hidden>
 <p class="result" id="result"></p>
 <p id="meaning"></p>
 <pre class="answer" tabindex="0"><code id="said"></code></pre>
 </div>
+<p class="visually-hidden" id="announce" role="status"></p>
 <p class="unsupported" id="unsupported" hidden>This browser cannot run the checker. It needs WebAssembly exceptions, which Chrome has had since version 137, Firefox since 131 and Safari since 18.4. The command line <code>antt</code> does the same work.</p>
 <noscript><p class="unsupported">The checker is a script, and scripts are off in this browser.</p></noscript>
 </div>
@@ -46,8 +55,10 @@ add-zero n = refl
 <section>
 <h2>What runs here</h2>
 <div class="body">
-<p>The checker is the same program as <code>antt check</code> on the command line, compiled to WebAssembly, with its main kernel. It is not the proved kernel: for a verdict that you rely on, use the installed checker with the proved kernel. It runs in a worker of this tab. Your text is not sent anywhere, and nothing is loaded before you press Check. Then the browser fetches about {{try_mb}} MB, once, and keeps it.</p>
+<p>The checker is the same program as <code>antt check</code> on the command line, compiled to WebAssembly, with its main kernel. It is not the proved kernel: for a verdict that you rely on, use the installed checker with the proved kernel. It runs in a worker of this tab. Your text is not sent anywhere, and nothing is loaded before you press Check. Then the browser fetches about {{try_mb}} MB from this site and from no other, checks the size and the SHA-256 of each file, and keeps them until the checker changes.</p>
+<p>A link that you copy holds your text after the <code>#</code>. A browser never sends that part to a server, so the text travels only in the link, to whoever you give it to.</p>
 <p>This checker was built from <a href="{{repo}}/commit/{{try_commit}}">commit <code>{{try_commit}}</code></a> of the Rattle repository. It is newer than {{release}}, so the <code>antt</code> that you install may differ from it.</p>
+<p>This checks AnTT, the language that Rattle’s contracts and proofs are written in. It does not compile Rattle or prove a Rattle function. That needs the Rattle compiler, which is not built for a browser.</p>
 <p>The standard library comes with the results of an earlier check, and the checker takes them on trust, as the command line does with its cache. What you write is checked in full.</p>
 </div>
 </section>

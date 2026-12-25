@@ -80,7 +80,7 @@ h1 { font-family: Title, Georgia, serif; font-weight: 700; font-size: 2.75rem; l
   display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .8rem 1rem; border-radius: 6px; background: var(--action); color: var(--action-text);
   font-size: 1.125rem; font-weight: 600; text-decoration: none;
 }
-@media (prefers-reduced-motion: no-preference) { .button, .second { transition: transform 120ms ease-out; } .button:active, .second:active { transform: scale(.96); } }
+@media (prefers-reduced-motion: no-preference) { .button, .second, .example { transition: transform 120ms ease-out; } .button:active, .second:active, .example:active:not(:disabled) { transform: scale(.96); } }
 .second {
   display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem;
   border: 1px solid var(--text-secondary); border-radius: 6px; font-weight: 500; text-decoration: none;
@@ -303,13 +303,34 @@ button:disabled { opacity: .5; cursor: default; }
   font: 400 .875rem/1.6 var(--code); font-variant-ligatures: none; color: var(--text); background: var(--surface-code);
   border: 1px solid var(--line); border-radius: 6px; padding: .875rem 1rem;
 }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The examples: one button each, the chosen one with a heavier edge and a mark, not only a colour */
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: .75rem; list-style: none; padding: 0; }
+.example {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; width: 100%; height: 100%; min-height: 3.5rem; padding: .5rem 1rem .5rem 2.25rem;
+  position: relative; text-align: start; background: transparent; border: 1px solid var(--text-secondary); border-radius: 6px; font-weight: 500;
+}
+.example .tag { font-size: .8125rem; font-weight: 400; color: var(--text-secondary); }
+.example::before { content: ""; position: absolute; inset-inline-start: 1rem; inset-block-start: 1.125rem; width: .5rem; height: .5rem; border: 1px solid var(--text-secondary); border-radius: 50%; }
+.example[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); background: var(--surface-code); }
+.example[aria-pressed="true"]::before { background: var(--text); border-color: var(--text); }
+@media (hover: hover) { .example:not(:disabled):hover { border-color: var(--text); } }
+.about { margin-block-start: 1.5rem; max-width: 40rem; text-wrap: pretty; }
+.about + label { margin-block-start: 1.5rem; }
+.note-share { min-height: 1.55em; margin-block-start: .75rem; color: var(--text-secondary); max-width: 40rem; text-wrap: pretty; }
+.note-share:empty { min-height: 0; margin: 0; } /* not display: none, or its first words are not announced */
+progress { display: block; width: 100%; height: .5rem; margin-block-start: .75rem; border: 0; border-radius: 3px; background: var(--line); accent-color: var(--text); overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--line); }
+progress::-webkit-progress-value { background: var(--text); }
+progress::-moz-progress-bar { background: var(--text); }
 .try .row { margin-block-start: 1.5rem; }
-.try .row:first-child { margin-block-start: 0; }
 .try .row .button { padding-inline: 2rem; }
+.try .row .second { padding-inline: 1.25rem; }
 .progress { min-height: 1.55em; margin-block-start: .75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .verdict { margin-block-start: 1.25rem; }
 .verdict .result { margin-block-start: 0; }
 .verdict.unsettled .result { color: var(--text); }
+.verdict.unsettled .answer { border-style: dashed; }
 .verdict .answer { margin-block-start: 1rem; background: transparent; border-color: var(--line); max-height: 24rem; overflow: auto; }
 .unsupported { margin-block-start: 1.5rem; max-width: 38rem; color: var(--warning); }
 @media (max-width: 34rem) {

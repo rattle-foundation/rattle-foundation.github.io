@@ -5,22 +5,28 @@ import { Tree, run } from "./wasi.js";
 
 const WASM = "antt.wasm.gz";
 const PACK = "std.bin.gz";
-const CACHE_NAME = "antt-checker-v1";
+const CACHE_PREFIX = "antt-checker-";
 
 let loaded = null;
 
+const hex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
 /** The bytes of a file of this site that is packed with gzip, kept in the browser's own cache so that the next visit needs no network.
- *  If the server has already unpacked it on the way (a header can say so), the bytes are not packed any more, and are taken as they are. */
-async function fetchPacked(name, version, onBytes) {
+ *  The file must be this site's own, must have the size that the page names, and, if it is gzip, the SHA-256 that the page names:
+ *  a copy that does not fit is thrown away, never used and never kept.
+ *  If the server has already unpacked it on the way (a header can say so), the bytes are not packed any more, and are taken as they are.
+ *  `onBytes(n, fromCache)` says how many bytes arrived. */
+async function fetchPacked(name, version, expect, cacheName, onBytes) {
   const url = new URL(name, import.meta.url);
+  if (url.origin !== self.location.origin) throw new Error(`${name}: not a file of this site`);
   url.searchParams.set("v", version);
   let cache = null;
-  try { cache = await caches.open(CACHE_NAME); } catch { /* a private window may have none */ }
+  try { cache = await caches.open(cacheName); } catch { /* a private window may have none */ }
   let response = cache ? await cache.match(url) : undefined;
+  const fromCache = Boolean(response);
   if (!response) {
     response = await fetch(url);
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
-    if (cache) { try { await cache.put(url, response.clone()); } catch { /* a full disk */ } }
   }
   const parts = [];
   let size = 0;
@@ -30,12 +36,19 @@ async function fetchPacked(name, version, onBytes) {
     if (done) break;
     parts.push(value);
     size += value.length;
-    onBytes(value.length);
+    onBytes(value.length, fromCache);
   }
   const packed = new Uint8Array(size);
   let at = 0;
   for (const p of parts) { packed.set(p, at); at += p.length; }
   if (packed[0] !== 0x1f || packed[1] !== 0x8b) return packed;
+  const wrong = size !== expect.bytes || hex(await crypto.subtle.digest("SHA-256", packed)) !== expect.sha;
+  if (wrong) {
+    if (cache) { try { await cache.delete(url); } catch { /* nothing to do */ } }
+    throw new Error(`${name}: the file is not the one that this page was made for`);
+  }
+  // only a copy that has passed the check is kept, and only after it was read in full, so that the progress follows the network
+  if (cache && !fromCache) { try { await cache.put(url, new Response(packed, { headers: { "Content-Type": "application/gzip" } })); } catch { /* a full disk */ } }
   const out = new Blob([packed]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
@@ -62,13 +75,26 @@ function unpack(bytes) {
   });
 }
 
-async function load(version, post) {
+async function load(message, post) {
   if (loaded) return loaded;
-  let total = 0;
-  const count = (n) => { total += n; post({ type: "loading", bytes: total }); };
-  const wasm = fetchPacked(WASM, version, count).then((bytes) => WebAssembly.compile(bytes));
-  const pack = fetchPacked(PACK, version, count).then(unpack);
-  const [module, files] = await Promise.all([wasm, pack]);
+  const { version, files: expect } = message;
+  const cacheName = CACHE_PREFIX + version;
+  const total = expect[WASM].bytes + expect[PACK].bytes;
+  let got = 0, fresh = 0;
+  const count = (n, fromCache) => {
+    got += n;
+    if (!fromCache) fresh += n;
+    post({ type: "loading", bytes: got, total, fromCache: fresh === 0 });
+  };
+  post({ type: "loading", bytes: 0, total, fromCache: false });
+  const wasm = fetchPacked(WASM, version, expect[WASM], cacheName, count);
+  const pack = fetchPacked(PACK, version, expect[PACK], cacheName, count);
+  const [wasmBytes, packBytes] = await Promise.all([wasm, pack]);
+  post({ type: "preparing" });
+  const module = await WebAssembly.compile(wasmBytes);
+  const files = unpack(packBytes);
+  // an older version's copy is of no use any more
+  try { for (const key of await caches.keys()) if (key.startsWith(CACHE_PREFIX) && key !== cacheName) await caches.delete(key); } catch { /* none */ }
   loaded = { module, files };
   return loaded;
 }
@@ -80,7 +106,7 @@ const decoder = new TextDecoder();
 const STACK_KIB = 1100;
 
 async function check(message) {
-  const { module, files } = await load(message.version, (m) => postMessage(m));
+  const { module, files } = await load(message, (m) => postMessage({ ...m, id: message.id }));
   postMessage({ type: "checking" });
   const tree = new Tree();
   for (const [path, bytes] of files) tree.put(path, bytes.slice());

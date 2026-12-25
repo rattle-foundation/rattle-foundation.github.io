@@ -11,8 +11,8 @@ It is plain HTML and one style sheet. The only script is `static/try/try.js`, on
 | `static/` | Style, fonts, logo |
 | `build.py` | Puts the pages together into `out/` |
 | `check.py` | Looks for broken links, missing titles and the like |
-| `static/try/` | The script and worker of the check page. `antt.wasm.gz` and `std.bin.gz` (the checker and its library) are built from the repository and are not in git: `antt/tools/wasm/` builds them |
-| `tests/try.mjs` | Drives the check page in Chrome, Firefox and Safari's engine: no answer but the checker's own exit 0 shows "Accepted" |
+| `static/try/` | The script (with the examples) and worker of the check page. `antt.wasm.gz` and `std.bin.gz` (the checker and its library) are built from the repository and are not in git: `antt/tools/wasm/` builds them |
+| `tests/try.mjs` | Drives the check page in Chrome, Firefox and Safari's engine: no answer but the checker's own exit 0 shows "Accepted"; the examples, links, the cache and "no request to another server" are tested too |
 | `layout.py` | Measures every page in Chrome at 16 widths, from a small phone to a wide screen |
 
 To see a change, you need Python 3.11 or newer:
