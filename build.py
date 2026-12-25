@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Builds the site into out/: python build.py. Needs Python 3.11 and nothing else.
+"""Builds the site into out/: python build.py. Needs Python 3.11 and the two packages of requirements.txt (for /docs/).
 
 pages/NAME.html starts with "key: value" lines, then a blank line, then the page's own HTML.
 {{key}} is replaced from site.toml, so a new release changes one file."""
 import datetime, hashlib, html, json, math, sys, pathlib, re, shutil, tomllib
 
+import docs
 import examples
 
 ROOT = pathlib.Path(__file__).parent
@@ -34,7 +35,7 @@ for _os in ("linux", "windows"):
         SITE["linux_disk"] = f"{math.ceil((_a['bytes'] + _a['unpacked_bytes']) / 1e9)} GB"
 # Browsers keep a file for ten minutes. A changed style gets a new address, so a new page never meets an old style.
 STYLE = "/style.css?" + hashlib.sha256((ROOT / "static/style.css").read_bytes()).hexdigest()[:10]
-NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From&nbsp;</span>Rust'), ("/project/", "Project")]
+NAV = [("/install/", "Install"), ("/examples/", "Examples"), ("/docs/", "Docs"), ("/check/", "Try"), ("/proofs/", "Proofs"), ("/rust/", '<span class="wide">From&nbsp;</span>Rust'), ("/project/", "Project")]
 
 
 # The mark of Discord is from simpleicons.org (CC0).
@@ -83,10 +84,18 @@ def page(path):
 
 
 def render(meta, body, here, is404=False):
-    if "class=\"page" not in body:
+    # A page of /docs/ holds text of the repository, where {{name}} is text and not a value of site.toml.
+    raw = None
+    if "raw" in meta:
+        raw, body = body, "<!--docs-->"
+    elif "class=\"page" not in body:
         body = f'<div class="page">\n{body.strip()}\n</div>'
     title, about = html.escape(meta["title"]), html.escape(meta["description"])
-    links = "".join(f'<li><a href="{to}"{" aria-current=page" if to == here else ""}>{name}</a></li>' for to, name in NAV)
+    def current(to):
+        return " aria-current=page" if to == here else " aria-current=true" if to == "/docs/" and here.startswith(to) else ""
+
+    links = "".join(f'<li><a href="{to}"{current(to)}>{name}</a></li>' for to, name in NAV)
+    skip = meta.get("skip", "main")
     links += f'<li><a href="{SITE["repo"]}">GitHub</a></li>'
     # The name that Google shows above a result is read from this (developers.google.com/search/docs/appearance/site-names).
     name = {"@context": "https://schema.org", "@type": "WebSite", "name": "Rattle", "alternateName": "Rattle programming language", "url": URL + "/"}
@@ -95,7 +104,7 @@ def render(meta, body, here, is404=False):
     if "script" in meta:
         extra += f'<script src="{meta["script"]}" defer></script>\n'
     find = '<meta name="robots" content="noindex">' if is404 else f'<link rel="canonical" href="{URL}{here}">'
-    return here, fill(f"""<!doctype html>
+    text = fill(f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -124,7 +133,7 @@ def render(meta, body, here, is404=False):
 <link rel="stylesheet" href="{STYLE}">
 {extra}</head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#{skip}">Skip to content</a>
 <header class="page">
 <a class="logo" href="/"><picture><source srcset="/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" width="1228" height="330" alt="Rattle, first page"></picture></a>
 <nav aria-label="Main"><ul>{links}</ul></nav>
@@ -145,6 +154,7 @@ def render(meta, body, here, is404=False):
 </body>
 </html>
 """)
+    return here, text if raw is None else text.replace("<!--docs-->", raw)
 
 
 def release_json(rel):
@@ -190,6 +200,11 @@ def main():
         (folder / "index.html").write_text(text, encoding="utf-8", newline="\n")
         addresses.append(here)
     for here, meta, body in examples.pages():
+        folder = OUT / here.strip("/")
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(render(meta, body, here)[1], encoding="utf-8", newline="\n")
+        addresses.append(here)
+    for here, meta, body in docs.pages(CURRENT["name"]):
         folder = OUT / here.strip("/")
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(render(meta, body, here)[1], encoding="utf-8", newline="\n")

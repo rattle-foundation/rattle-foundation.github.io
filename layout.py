@@ -31,9 +31,10 @@ function look(frame, page, width) {
   const group = [...box.querySelectorAll('.get > a')].map(it => it.getBoundingClientRect());
   if (group.length && new Set(group.map(r => Math.round(r.width))).size > 1) say('buttons of unequal width');
   if (group.length && width > 544 && width <= 832 && (new Set(group.map(r => Math.round(r.top))).size > 1 || Math.abs(group.at(-1).right - right) > 1)) say('the buttons don\\'t fill their row');
-  for (const it of box.querySelectorAll('.button, .second, nav a, summary, .steps a')) if (it.offsetParent && it.getBoundingClientRect().height < 43.5) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
+  for (const it of box.querySelectorAll('.button, .second, header nav a, summary, .steps a')) if (it.offsetParent && it.getBoundingClientRect().height < 43.5) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
+  for (const it of box.querySelectorAll('.docnav a')) if (it.offsetParent && it.getBoundingClientRect().height < (width <= 832 ? 43.5 : 35.5)) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
   for (const it of box.querySelectorAll('footer li a')) if (it.getBoundingClientRect().height < 36) say(`${it.getBoundingClientRect().height} high to tap: ${name(it)}`);
-  if (new Set([...box.querySelectorAll('nav a')].filter(it => it.offsetParent).map(it => Math.round(it.getBoundingClientRect().top))).size > 1) say('the menu has two lines');
+  if (new Set([...box.querySelectorAll('header nav a')].filter(it => it.offsetParent).map(it => Math.round(it.getBoundingClientRect().top))).size > 1) say('the menu has two lines');
   for (const it of box.querySelectorAll('.pair pre:first-of-type')) if (width >= 360 && it.scrollWidth > it.clientWidth + 1) say(`the example is cut off by ${it.scrollWidth - it.clientWidth}`);
   }
 }
@@ -63,8 +64,8 @@ def main():
         handler = functools.partial(type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None}), directory=str(site))
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        command = [chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", "--hide-scrollbars", f"--user-data-dir={t}/profile", "--window-size=2000,1000", "--virtual-time-budget=120000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/measure.html"]
-        out = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=240).stdout
+        command = [chrome, "--headless=new", "--disable-gpu", "--no-first-run", "--no-sandbox", "--hide-scrollbars", f"--user-data-dir={t}/profile", "--window-size=2000,1000", "--virtual-time-budget=600000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/measure.html"]
+        out = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=900).stdout
         server.shutdown()
     result = re.search(r"RESULT(.*)END", out, re.S) or sys.exit("Chrome gave no result")
     found = json.loads(result[1].replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"))

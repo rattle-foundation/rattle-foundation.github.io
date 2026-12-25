@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Checks out/ after build.py: python check.py [--links]. With --links it also opens every address outside of the site."""
-import html.parser, pathlib, re, sys, urllib.request
+import html.parser, pathlib, re, sys, urllib.parse, urllib.request
+
+import docs
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT / "out"
@@ -11,11 +13,15 @@ class Page(html.parser.HTMLParser):
     def __init__(self):
         super().__init__()
         self.links, self.loads, self.levels, self.ids, self.meta, self.title, self.inside, self.images = [], [], [], set(), {}, "", None, []
+        self.twice, self.article, self.text = set(), 0, 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         self.inside = tag
+        self.article += tag == "article"
         if "id" in a:
+            if a["id"] in self.ids:
+                self.twice.add(a["id"])
             self.ids.add(a["id"])
         if tag == "a":
             self.links.append(a["href"])
@@ -33,6 +39,8 @@ class Page(html.parser.HTMLParser):
     def handle_data(self, data):
         if self.inside == "title":
             self.title += data
+        if self.article:
+            self.text += len(data.strip())
 
     def handle_endtag(self, tag):
         self.inside = None
@@ -43,15 +51,43 @@ def exists(address):
     return path.is_file() or (path / "index.html").is_file()
 
 
+site_repo = docs.REPO
+
+
+def in_repository(name, link):
+    """A link from the docs into the repository: the file, and in a Markdown file the section, are there at the tag."""
+    kind, path, fragment = re.fullmatch(rf"{re.escape(site_repo)}/(blob|tree|edit)/(?:main/|{re.escape(docs.TAG)}/?)?([^#]*)(?:#(.*))?", link).groups()
+    path = urllib.parse.unquote(path.rstrip("/"))
+    files, folders = docs.tree()
+    if f"/{kind}/main/" in link and kind != "edit":
+        return  # a link that the text itself writes to main, not to the release
+    if path not in (folders if kind == "tree" else files):
+        errors.append(f"{name}: {link} is not at {docs.TAG}")
+    elif fragment and path.endswith(".md") and not re.fullmatch(r"L\d+(-L\d+)?", fragment):
+        slug = docs.slugger()
+        tokens = docs.MD.parse(docs.read(path))
+        names = {slug(docs.plain(tokens[i + 1])) for i, t in enumerate(tokens) if t.type == "heading_open"}
+        names |= set(re.findall(r'<a (?:id|name)="([^"]+)"', docs.read(path)))
+        if urllib.parse.unquote(fragment) not in names:
+            errors.append(f"{name}: {link} has no section {fragment} at {docs.TAG}")
+
+
 # The only script of the site is the one of the check page, which runs the proof checker in a worker of the visitor's tab.
 # Its text goes nowhere: the page loads nothing from another server (checked below), and no other page has a script.
 scripts = []
 outside, titles = set(), {}
+ids, sections = {}, []  # the ids of each address, and the links to a section of another page
 for file in sorted(OUT.rglob("*.html")):
     name, page = file.relative_to(OUT).as_posix(), Page()
     text = file.read_text(encoding="utf-8")
     page.feed(text)
-    if "{{" in text:
+    ids["/" + name.removesuffix("index.html")] = page.ids
+    doc = name.startswith("docs/") and name != "docs/index.html"  # its text is a file of the repository
+    if page.twice:
+        errors.append(f"{name}: twice the id {sorted(page.twice)}")
+    if doc and page.text < 500:
+        errors.append(f"{name}: an empty page, {page.text} characters of text")
+    if "{{" in (re.sub(r"<article.*</article>", "", text, flags=re.S) if doc else text):
         errors.append(f"{name}: a {{{{name}}}} was left in the text")
     if re.search(r"^(<{7}|={7}|>{7})( |$)", text, re.M):
         errors.append(f"{name}: a merge conflict was left in the text")
@@ -72,14 +108,33 @@ for file in sorted(OUT.rglob("*.html")):
         if re.match(r"(https?:)?//", it) or not exists(it):
             errors.append(f"{name}: loads {it}")
     for it in page.links:
-        if it.startswith("http"):
-            outside.add(it)
+        if it.startswith((site_repo + "/blob/", site_repo + "/tree/", site_repo + "/edit/main/")) and name.startswith("docs/"):
+            in_repository(name, it)
+        elif it.startswith(("http", "mailto:")):
+            # The links of a docs page are its author's, at a release that doesn't change any more: --links doesn't open them.
+            if not doc:
+                outside.add(it)
         elif it.startswith("#"):
             if it[1:] not in page.ids:
                 errors.append(f"{name}: no {it}")
         elif not exists(it.split("#")[0]):
             errors.append(f"{name}: no page {it}")
-    outside.update(re.findall(r"https://[^\s<\"]+/releases/download/[^\s<\"]+", text))
+        elif "#" in it:
+            sections.append((name, it))
+    if not doc:
+        outside.update(re.findall(r"https://[^\s<\"]+/releases/download/[^\s<\"]+", text))
+
+for name, it in sections:
+    to, _, fragment = it.partition("#")
+    if fragment and to in ids and urllib.parse.unquote(fragment) not in ids[to]:
+        errors.append(f"{name}: no section {it}")
+
+# Every file of docs.toml is at the tag and has its page.
+for page in docs.PAGES:
+    if page["file"] not in docs.tree()[0]:
+        errors.append(f"docs.toml: {page['file']} is not at {docs.TAG}")
+    if not (OUT / "docs" / page["url"] / "index.html").is_file():
+        errors.append(f"docs.toml: no page docs/{page['url']}/")
 
 for name in re.findall(r"url\(([^)]+)\)", (OUT / "style.css").read_text(encoding="utf-8")):
     if not exists(name):
