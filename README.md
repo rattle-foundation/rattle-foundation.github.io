@@ -2,27 +2,29 @@
 
 This is the source of <https://rattlefoundation.org>, the website of [rattle-foundation/rattle](https://github.com/rattle-foundation/rattle), an independent community project that isn't affiliated with Anthropic.
 
-It is plain HTML and one style sheet. The only script is `static/try/try.js`, on the page `/check/`, which runs the AnTT proof checker in a worker of the visitor's tab; `check.py` allows that script and no other. A page loads nothing from another server.
+The pages are written in TypeScript and React (React Router 8, Tailwind CSS 4) and are all rendered to static files when the site is built. They work without a script; a script adds the system detection and the copy button. `static/try/try.js` on `/check/` runs the AnTT proof checker in a worker of the visitor's tab. A page loads nothing from another server, and each page carries a content security policy that says so.
 
 | File | What it is |
 |---|---|
-| `pages/` | The text of each page |
-| `site.toml` | The current release and its sizes. A new release changes this file |
-| `static/` | Style, fonts, logo |
-| `docs.py` | Pages at the old addresses under `/docs/` that lead to the documentation's own site, <https://docs.rattlefoundation.org> ([rattle-foundation/docs](https://github.com/rattle-foundation/docs)) |
-| `build.py` | Puts the pages together into `out/` |
-| `check.py` | Looks for broken links, missing titles and the like |
-| `static/try/` | The script (with the examples) and worker of the check page. `antt.wasm.gz` and `std.bin.gz` (the checker and its library) are built from the repository and are not in git: `antt/tools/wasm/` builds them |
+| `app/` | The pages and their parts. `app/tokens.css` holds the colours, fonts and measures shared with the documentation site |
+| `site.toml` | The current release and its sizes. A new release changes this file (and adds `data/releases/TAG.json`, made by `release_data.py`) |
+| `static/` | Files served as they are: install scripts, fonts, logo, icons |
+| `pages/speed.html` | The text of `/speed/`, with the numbers as the benchmark's script writes them |
+| `scripts/` | What the build runs: reads `site.toml`, the releases and `examples/`, and puts `out/` together |
+| `static/try/` | The script (with the examples) and worker of the check page. `antt.wasm.gz` and `std.bin.gz` (the checker and its library) are built from the repository and are not in git: `antt/tools/wasm/` builds them, `fetch.py` downloads them |
+| `tests/check.mjs` | Looks for broken links, missing titles, wrong release facts and the like |
+| `tests/layout.mjs` | Measures every page in Chrome at 17 widths, from a small phone to a wide screen |
 | `tests/try.mjs` | Drives the check page in Chrome, Firefox and Safari's engine: no answer but the checker's own exit 0 shows "Accepted"; the examples, links, the cache and "no request to another server" are tested too |
-| `layout.py` | Measures every page in Chrome at 16 widths, from a small phone to a wide screen |
 
-To see a change, you need Python 3.11 or newer:
+To see a change, you need Node 24 and Python 3.11 or newer:
 
 ```sh
-python build.py
-python check.py --links
-python layout.py
-python -m http.server --directory out
+python fetch.py
+npm ci --ignore-scripts
+npm run build
+node tests/check.mjs --links
+node tests/layout.mjs
+npm run preview
 ```
 
 Every number and every compiler output on the pages has to come from a real run or from the repository. Pull requests are welcome, a typo included.

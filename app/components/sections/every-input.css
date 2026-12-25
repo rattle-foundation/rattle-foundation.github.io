@@ -1,0 +1,47 @@
+/* Words on the left; on the right a strip of printed paper coming out of a slot, and the code under it. */
+.every .words .tells { margin-top: 2.5rem; }
+.every .picture { container-type: inline-size; min-width: 0; margin-top: 1.5rem; }
+.every .printer { --lh: 3.25rem; --big: 6rem; position: relative; width: min(30rem, 82cqw); margin-inline: auto; }
+.every .feed { display: flex; flex-direction: column; justify-content: flex-end; height: calc(4 * var(--lh) + 2 * var(--big) + 1.25rem);
+  filter: drop-shadow(0 1px 1px rgb(32 20 10 / 0.22)); font: 500 1.75rem/var(--lh) var(--font-code); text-align: start; }
+.every .tp { display: flex; flex: none; justify-content: space-between; align-items: center; height: var(--lh); padding-inline: 2rem; background: var(--surface); white-space: nowrap; }
+/* A torn edge at the top of the receipt. */
+.every .tp:first-child { height: 0.75rem; margin-top: 6px; position: relative; }
+.every .tp:first-child::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 6px; background: conic-gradient(from 135deg at 50% 0, var(--surface) 90deg, #0000 0) 0 0 / 12px 6px repeat-x; }
+.every .tp-rule { height: 1.5rem; background: linear-gradient(90deg, var(--fg) 55%, #0000 0) 0 50% / 9px 1px repeat-x content-box, var(--surface); }
+.every .tp-label { font-weight: 700; }
+.every .tp-amount { height: var(--big); justify-content: flex-end; }
+.every .tp-amount b { font-size: 4rem; font-weight: 700; line-height: 1; }
+.every .tp-amount i { font-style: normal; opacity: 0; }
+.every .tp-amount i[data-on] { opacity: 1; }
+/* The number that does not fit: it runs out over both edges of the paper. */
+.every .tp-huge { position: relative; }
+.every .tp-huge b { position: absolute; left: 50%; transform: translateX(-50%); font-size: min(11.6cqw, 6rem); letter-spacing: -0.02em; color: var(--refused); }
+.every .tp-verdict { height: var(--big); justify-content: center; border-top: 2px solid var(--fg); font: 700 clamp(2rem, 1.2rem + 2.5vw, 2.75rem) / 1 var(--font-title); }
+.every .slot { display: block; width: calc(100% + 2rem); height: 7px; margin-inline: -1rem; border-radius: 4px; background: var(--fg); position: relative; }
+
+/* The code keeps its room, so that nothing above it moves. */
+.every .source { display: block; height: 8rem; margin-top: 1.5rem; text-align: center; font: 500 1.1875rem/2rem var(--font-code); white-space: pre; }
+.every .source > span { display: block; }
+.every .old { color: var(--refused); }
+.every .struck { text-decoration: line-through 2px; }
+.every .refusal { color: var(--refused); font-size: 0.9375rem; }
+.story .caret { display: inline-block; width: 2px; height: 1.2em; margin-inline: -1px; vertical-align: text-bottom; background: var(--fg); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (width >= 56rem) {
+  .every .stage { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: center; gap: 3rem; }
+  .every .picture { margin-top: 0; }
+}
+@media (width < 56rem) {
+  .every .words .tells { margin-top: 1.5rem; }
+}
+@media (width < 40rem) {
+  .every .printer { --lh: 1.875rem; --big: 3.5rem; width: min(17rem, 82cqw); }
+  .every .feed { font-size: 1.0625rem; }
+  .every .tp { padding-inline: 1.25rem; }
+  .every .tp-amount b { font-size: 2.25rem; }
+  .every .tp-huge b { font-size: 11.2cqw; }
+  .every .source { height: 7rem; margin-top: 1.25rem; font-size: min(1rem, 4.1vw); line-height: 1.75rem; }
+  .every .refusal { font-size: min(0.8125rem, 3.4vw); }
+}

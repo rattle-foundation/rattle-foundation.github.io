@@ -1,0 +1,91 @@
+/* Shared design tokens of rattlefoundation.org and docs.rattlefoundation.org.
+   The source is the website (app/tokens.css there); this copy is for the docs site. */
+
+/* Fonts (files are the same on both sites, in /fonts/):
+   Title = Fraunces 700 (headings), Text = Instrument Sans 400-700 (everything), Code = Fira Mono 400/500,
+   Signs = maths signs, size-adjust 122%, placed before Code in the mono stack. */
+
+:root {
+  /* colours, light */
+  --bg: #f4f1e9;            /* page ground: the kit's cream (warm ivory paper). Dark: the kit's ink. */
+  --surface: #fbf9f4;       /* code boxes, cards, popovers */
+  --surface-2: #ece6d8;     /* quiet fill: secondary button, chip, hover */
+  --line: #dcd2bf;          /* hairlines and box borders */
+  --line-strong: #8a8173;   /* a control's edge (3:1 on --bg) */
+  --fg: #201e1c;            /* text: brand ink */
+  --fg-muted: #625b51;      /* secondary text (AA on --bg and --surface) */
+  --action: #201e1c;        /* the one filled button: ink, never coral */
+  --action-fg: #f4f1e9;
+  --proved: #2d6540;        /* verdict "proved" */
+  --proved-bg: #dbe8d6;
+  --refused: #a8401f;       /* verdict "refused" and the counterexample */
+  --refused-bg: #f3d9cd;
+  --coral: #d87758;         /* brand: the logo, and the one action of the start page (copy, first button). */
+  --on-coral: #201e1c;      /* ink on coral */
+  --bg-lift: #f7f5ef;       /* the one faint, very wide lift of tone on the start page; nothing else in the background */
+
+  /* type */
+  --font-title: Title, Georgia, serif;
+  --font-text: Text, 'Helvetica Neue', Arial, sans-serif;
+  --font-code: Signs, Code, ui-monospace, Consolas, Menlo, monospace;
+  --tracking-title: -0.02em;   /* display sizes; -0.01em below 2rem */
+
+  /* radii */
+  --radius-s: 6px;          /* inline chips */
+  --radius-m: 10px;         /* buttons, inputs */
+  --radius-l: 14px;         /* code boxes, panels */
+
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);     /* entrances, feedback */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* movement on screen */
+  --t-press: 120ms;         /* press: scale 0.97 */
+  --t-ui: 180ms;            /* hover, state changes */
+  --t-enter: 600ms;         /* first view, once: opacity + 8px rise, 60-80ms apart */
+
+  /* header (one thin bar, the same on both sites) */
+  --header-h: 3.5rem;       /* height */
+  --header-max: 64rem;      /* width of its row: logo and star stand on the edges of the content below */
+  --gutter: clamp(1rem, 4vw, 2rem); /* side padding of header and pages */
+  --logo-w: 6.5rem;         /* wordmark width */
+  --nav-gap: 0.25rem;       /* between links; each link pads 0.75rem */
+  --nav-size: 0.9375rem;    /* link type, weight 500, --fg-muted, --fg when current or hovered */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --bg: #201e1c;
+    --surface: #292623;
+    --surface-2: #322e2a;
+    --line: #3b3631;
+    --line-strong: #7d7468;
+    --fg: #f4f1e9;
+    --fg-muted: #b9afa0;
+    --action: #f4f1e9;
+    --action-fg: #201e1c;
+    --proved: #9ccaa3;
+    --proved-bg: #283c2c;
+    --refused: #ec8f6c;
+    --refused-bg: #4d2c20;
+    --bg-lift: #242220;
+  }
+}
+
+/* Sites with a theme switch set .dark on <html>. */
+:root.dark {
+  color-scheme: dark;
+  --bg: #201e1c;
+  --surface: #292623;
+  --surface-2: #322e2a;
+  --line: #3b3631;
+  --line-strong: #7d7468;
+  --fg: #f4f1e9;
+  --fg-muted: #b9afa0;
+  --action: #f4f1e9;
+  --action-fg: #201e1c;
+  --proved: #9ccaa3;
+  --proved-bg: #283c2c;
+  --refused: #ec8f6c;
+  --refused-bg: #4d2c20;
+  --bg-lift: #242220;
+}

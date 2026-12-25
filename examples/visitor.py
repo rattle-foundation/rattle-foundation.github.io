@@ -1,4 +1,4 @@
-"""visitor.py: does for every example what a visitor does, from the pages that build.py made (out/), not from the sources.
+"""visitor.py: does for every example what a visitor does, from the pages that the build made (out/), not from the sources.
 
 Headless Chrome opens each /examples/NAME/ page, opens every <details>, and selects each listing the way a person does to copy it
 (Selection.toString, and innerText for a second opinion). The commands of "Make the package" are run on the build machine in an empty

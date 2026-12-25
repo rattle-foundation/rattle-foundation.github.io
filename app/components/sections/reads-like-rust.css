@@ -1,0 +1,47 @@
+/* Mirrored against the story above: the sentences in a row under the heading, the code on the left, its sound on the
+   right. */
+.rust .stage { margin-top: clamp(2rem, 5svh, 3rem); }
+.rust .picture { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 3rem; min-width: 0; text-align: start; }
+.rust .source { display: block; min-height: calc(6 * 2em); font: 500 1.375rem/2 var(--font-code); white-space: pre; }
+.rust .source > span { display: block; min-height: 2em; }
+.rust .source .promise { font-weight: 700; }
+.rust .source b { font-weight: inherit; }
+.rust .source .broken { color: var(--refused); font-weight: 700; }
+
+.rust .sound { position: relative; height: var(--h); --h: 15rem; }
+.rust .all, .rust .within { position: absolute; left: 0; right: 0; }
+.rust .all { top: 0; height: var(--h); }
+/* The same wave again in ink, cut off at the line: what stands out beyond it is left in coral. */
+.rust .within { top: 14%; height: 72%; overflow: hidden; }
+.rust .within > div { position: relative; height: var(--h); margin-top: calc(var(--h) * -0.14); }
+.rust .sheet { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; }
+.rust .sheet:not(:first-child) { animation: swing 1.3s ease-in-out infinite alternate; will-change: transform; }
+.rust .sheet:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.5s; }
+.rust .sheet:nth-child(4) { animation-duration: 0.9s; animation-delay: -0.7s; }
+.rust .sheet span { display: block; width: 2px; height: 100%; transition: transform 500ms var(--ease-out); }
+.rust .all span { background: var(--coral); }
+.rust .within span { background: var(--fg); }
+/* Off the screen, in a hidden tab and on pause, the sound holds still. */
+.rust [data-still] .sheet { animation-play-state: paused; }
+@keyframes swing { from { transform: scaleY(0.66); } }
+.rust .limit { position: absolute; left: 0; right: 0; top: 14%; height: 1px; background: var(--fg); opacity: 0; transition: opacity 300ms ease; }
+.rust .limit[data-on] { opacity: 1; }
+.rust .limit em { position: absolute; left: 0; bottom: 1.25rem; font: 500 0.875rem var(--font-code); font-style: normal; }
+.rust .reading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; min-height: 4.75rem; margin: 1rem 0 0; align-content: flex-start; font: 500 1.25rem var(--font-code); }
+.rust .reading span:last-child { font-weight: 700; }
+/* The large verdict's line height is there from the start, so that "volume" does not move when it comes. */
+.rust .reading::before { content: '\200b'; width: 0; margin-inline-end: -1rem; font: 700 clamp(2rem, 1.2rem + 2.5vw, 2.75rem) / 1 var(--font-title); }
+.rust .reading .verdict { font: 700 clamp(2rem, 1.2rem + 2.5vw, 2.75rem) / 1 var(--font-title); }
+.rust .reading .refused { color: var(--refused); }
+
+@media (width >= 56rem) {
+  .rust .tells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 3rem; font-size: 1.25rem; }
+  .rust .tells li + li { margin-top: 0; }
+}
+@media (width < 56rem) {
+  .rust .picture { grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 30rem; margin-inline: auto; margin-top: 1.5rem; }
+  .rust .source { font-size: min(1rem, 4vw); }
+  .rust .meter { margin-top: 2rem; }
+  .rust .reading { font-size: 1rem; }
+  .rust .sound { --h: 9rem; }
+}

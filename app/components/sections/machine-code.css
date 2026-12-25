@@ -1,0 +1,28 @@
+/* The function above, its bytes below, and the line that joins them; the words beside them. Everything has its room from
+   the start. */
+.machine .words .tells { margin-top: 2.5rem; }
+.machine .floor { cursor: pointer; container-type: inline-size; min-width: 0; margin-top: 2rem; }
+.machine .work { --edge: 2rem; --size: min(1.375rem, (100cqw - var(--edge)) / 17); position: relative; width: fit-content; margin-inline: auto; padding-inline-start: var(--edge); text-align: start; }
+.machine pre { margin: 0; font: 400 var(--size) / 1.6 var(--font-code); font-variant-ligatures: none; color: var(--fg-muted); }
+.machine pre span { display: block; white-space: pre; }
+.machine .promise { color: var(--fg); font-weight: 500; }
+.machine .bytes { margin-top: 2rem; color: var(--fg); transition: opacity 600ms ease; }
+.machine [data-step='1'] .bytes { opacity: 0; transition-delay: 500ms; }
+.machine .verdict { margin: 3rem 0 0; font: 700 clamp(2rem, 1.2rem + 2.5vw, 2.75rem) / 1 var(--font-title); text-align: end; transition: opacity 500ms ease; }
+/* It comes as the head arrives: CRAWL in machine-code.tsx. */
+.machine [data-step='3'] .verdict { transition-delay: 1.7s; }
+.machine :is([data-step='1'], [data-step='2']) .verdict { opacity: 0; }
+.machine .snake { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.machine .snake .body { fill: none; stroke: var(--coral); stroke-linecap: round; stroke-linejoin: round; }
+.machine .snake .guide { fill: none; }
+.machine .snake ellipse { fill: var(--coral); }
+.machine .snake circle { fill: var(--bg); }
+.machine .pause-key, .machine .vh { user-select: none; }
+@media (width >= 56rem) {
+  .machine .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); align-items: center; gap: 3rem; }
+  .machine .words { grid-column: 2; grid-row: 1; }
+  .machine .floor { grid-column: 1; grid-row: 1; margin-top: 0; }
+  .machine .work { margin-inline: 0; }
+}
+@media (width < 56rem) { .machine .words .tells { margin-top: 1.5rem; } }
+@media (width < 40rem) { .machine .work { --edge: 1.75rem; } }

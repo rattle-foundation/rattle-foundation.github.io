@@ -2,3 +2,7 @@ __pycache__/
 /out/
 static/try/*.gz
 static/try/*.part
+/generated/
+node_modules/
+.react-router/
+build/

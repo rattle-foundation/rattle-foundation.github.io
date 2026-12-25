@@ -1,0 +1,24 @@
+/* One short sentence for each step of a story. The running one stands out by ink and weight; its bold form keeps its room
+   all the time, so no line moves. A narrow screen shows the running one alone. */
+.tells { margin: 0; padding: 0; list-style: none; text-align: start; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
+.tells li { display: grid; color: var(--fg); transition: color 300ms ease, opacity 300ms ease; }
+.tells li + li { margin-top: 1.25rem; }
+.tells li > span, .tells li::after { grid-area: 1 / 1; }
+.tells li::after { content: attr(data-text) / ''; visibility: hidden; font-weight: 700; pointer-events: none; }
+.tells li[aria-current] { font-weight: 700; }
+.tells li[data-pale] { color: var(--fg-muted); }
+.tells a { display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+@media (width < 56rem) {
+  /* All in one place: the room is that of the longest, and only the running one is seen. */
+  .tells { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; text-align: center; font-size: 1.1875rem; }
+  .tells li, .tells li + li { grid-area: 1 / 1; margin: 0; }
+  /* The old sentence leaves before the new one comes: never both at once. */
+  .tells li { transition: opacity 200ms ease 120ms; }
+  .tells li[data-pale] { opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+  /* A link that the keyboard reaches is shown, whichever step runs. */
+  .tells li:focus-within { opacity: 1; pointer-events: auto; }
+  .tells:has(li:focus-within) li:not(:focus-within) { opacity: 0; }
+}
+/* The still picture reads them all. */
+@media (width < 56rem) and (prefers-reduced-motion: reduce) { .tells li, .tells li + li { grid-area: auto; margin-top: 0.5rem; } }
+@media (width < 56rem) and (scripting: none) { .tells li, .tells li + li { grid-area: auto; margin-top: 0.5rem; } }
