@@ -24,7 +24,9 @@ jobs:
         with:
           persist-credentials: false
       # The Markdown reader of /docs/, by version and hash. The docs themselves are read from the release's tag (docs.py).
-      - run: python3 -m venv .venv && .venv/bin/pip install --quiet --require-hashes --only-binary=:all: -r requirements.txt
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet --require-hashes --only-binary=:all: -r requirements.txt
       - run: python3 fetch.py
       - run: .venv/bin/python build.py
       - run: .venv/bin/python check.py --links
