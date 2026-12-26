@@ -77,7 +77,9 @@ async function waitVerdict(page, ms = 180000) { await page.waitForFunction(() =>
 
 {
   const page = await open(null, "#proof=%FF");
-  ok(await page.inputValue("#source") === "" && await shown(page) === null, "invalid initial link shows no example or verdict");
+  ok((await page.textContent("#about")).includes("could not be read") && await shown(page) === null
+    && await page.getAttribute("#examples button[data-id=true]", "aria-pressed") === "true"
+    && (await page.inputValue("#source")).includes("larger_is"), "a damaged proof link says so, shows the first example and checks nothing");
   await page.context().close();
 }
 

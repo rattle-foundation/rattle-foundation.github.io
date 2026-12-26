@@ -157,21 +157,47 @@
     return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
   }
 
-  function fromAddress() {
+  // Shows a text that a link carries. Nothing is checked until the reader presses Check.
+  function load(text) {
+    source.value = text;
+    current = null;
+    mark();
+    setAbout("This text came from a link. It is shown here as it was written, and nothing has been checked yet. Read it before you run it.");
+    hide();
+    say("Press Check to check it.");
+    $("shared").textContent = "";
+  }
+
+  // "#proof=" and encodeURIComponent of the text, as the book and Rattle Shed write it. Split at "&" before decoding, so that
+  // "+" and an encoded "&" stay in the text and further fields such as "&lesson=" are left out. null if it cannot be read.
+  function proofText() {
+    if (location.hash.length > 8000) return null;
+    try { return decodeURIComponent(location.hash.slice("#proof=".length).split("&", 1)[0]) || null; } catch { return null; }
+  }
+
+  function fromAddress(initial) {
     const hash = location.hash.slice(1);
     const named = /^e=([\w-]+)$/.exec(hash);
     const own = /^t=(.*)$/.exec(hash);
     const example = named && EXAMPLES.find((e) => e.id === named[1]);
     if (example) { choose(example, false); return true; }
+    if (hash.startsWith("proof=")) {
+      const text = proofText();
+      if (text !== null) {
+        load(text);
+      } else if (initial) {
+        choose(EXAMPLES[0], false, true);
+        setAbout("The text in this link could not be read, so the first example is shown instead. The link may have been cut off on the way, or be too long.");
+      } else {
+        // the reader is on the page already: what is in the editor stays
+        hide();
+        say("The text in this link could not be read, so the editor is unchanged. The link may have been cut off on the way, or be too long.");
+      }
+      return true;
+    }
     if (own) {
       try {
-        source.value = decode(own[1]);
-        current = null;
-        mark();
-        setAbout("This text came from a link. It is shown here as it was written, and nothing has been checked yet. Read it before you run it.");
-        hide();
-        say("Press Check to check it.");
-        $("shared").textContent = "";
+        load(decode(own[1]));
         return true;
       } catch {
         choose(EXAMPLES[0], false, true);
@@ -314,31 +340,6 @@
     }
   });
 
-  // Match the book and Rattle Shed. Split before decoding so + and encoded & stay in the proof.
-  function loadProof(initial) {
-    const hash = location.hash;
-    if (!hash.startsWith("#proof=")) return;
-    if (busy) {
-      drop();
-      idle();
-    }
-    hide();
-    const encoded = hash.length <= 8000 ? hash.slice(7).split("&", 1)[0] : "";
-    let text;
-    try {
-      text = decodeURIComponent(encoded);
-    } catch {
-      text = "";
-    }
-    if (!text) {
-      if (initial) source.value = "";
-      say(initial ? "Invalid or empty proof link." : "Invalid or empty proof link. Editor unchanged.");
-      return;
-    }
-    source.value = text;
-    say("Shared proof loaded. Press Check.");
-  }
-
   const list = $("examples");
   for (const example of EXAMPLES) {
     const item = document.createElement("li");
@@ -357,8 +358,14 @@
     item.append(b);
     list.append(item);
   }
-  window.addEventListener("hashchange", () => { if (!busy) fromAddress(); });
-  if (!fromAddress()) choose(EXAMPLES[0], false, true);
-  window.addEventListener("hashchange", () => loadProof(false));
-  loadProof(true);
+  // A proof link ends a running check, whose answer would be for another text; other changes wait until it is over.
+  window.addEventListener("hashchange", () => {
+    if (busy) {
+      if (!location.hash.startsWith("#proof=")) return;
+      drop();
+      idle();
+    }
+    fromAddress(false);
+  });
+  if (!fromAddress(true)) choose(EXAMPLES[0], false, true);
 })();
