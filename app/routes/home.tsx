@@ -13,7 +13,7 @@ export const meta = () =>
   pageMeta(
     '/',
     'Rattle programming language: write it like Rust, prove that it works',
-    'Rattle is a Rust-like programming language whose compiler checks a proof that a function keeps its promise, for every input. Download it for Linux and Windows.',
+    'Rattle is a programming language that proves your code does what you say it does, for every input. Download it for Linux and Windows.',
   );
 
 export default function Home() {
