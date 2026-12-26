@@ -30,7 +30,7 @@ export default function Check() {
   return (
     <Doc
       title="Check a proof in your browser"
-      lede="Try AnTT, the proof checker beneath Rattle, right here: it runs on your device, in a tab, with nothing to install. This page checks AnTT proofs. It does not compile or prove Rattle programs."
+      lede="Try AnTT, the proof checker beneath Rattle, right here: it runs on your device, in a tab, with nothing to install. This page checks AnTT proofs. For a whole Rattle program, there is a playground below."
     >
       <div
         className="try"
@@ -69,6 +69,11 @@ export default function Check() {
         <noscript><p className="unsupported">The checker is a script, and scripts are off in this browser.</p></noscript>
       </div>
 
+      <h2>Prove a whole program</h2>
+      <p>
+        The <a href="https://rattleplayground.dev">Rattle playground</a> proves and runs a Rattle program that you write in the
+        browser. It is an independent site by Mabon Gwyn, and it sends your program to its server.
+      </p>
       <h2>What runs here</h2>
       <p>
         The checker is the same program as <code>antt check</code> on the command line, compiled to WebAssembly, with its main kernel.
@@ -87,7 +92,7 @@ export default function Check() {
       </p>
       <p>
         This checks AnTT, the language that Rattle’s contracts and proofs are written in. It does not compile Rattle or prove a
-        Rattle function. That needs the Rattle compiler, which is not built for a browser.
+        Rattle function. That needs the Rattle compiler, which does not run in a browser.
       </p>
       <p>The standard library comes with the results of an earlier check, and the checker takes them on trust, as the command line does with its cache. What you write is checked in full.</p>
       <h2>What no answer means</h2>
