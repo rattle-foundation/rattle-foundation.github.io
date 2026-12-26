@@ -20,6 +20,10 @@ if (site.try === false) rmSync(join(out, 'try'), { recursive: true, force: true 
 rmSync(join(out, '.vite'), { recursive: true, force: true });
 rmSync(join(out, '__spa-fallback.html'), { force: true });
 
+// After a click on /examples/NAME/ the router asks for /examples/NAME/_.data, but the build writes NAME.data.
+for (const name of readdirSync(out, { recursive: true }).filter((f) => f.endsWith('.data')))
+  if (!/(^|[\\/])_\.data$/.test(name)) cpSync(join(out, name), join(out, name.slice(0, -'.data'.length), '_.data'));
+
 // GitHub Pages reads 404.html for every address without a file.
 cpSync(join(out, '404', 'index.html'), join(out, '404.html'));
 rmSync(join(out, '404'), { recursive: true });
