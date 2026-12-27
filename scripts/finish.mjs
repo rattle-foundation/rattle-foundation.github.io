@@ -5,6 +5,7 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } f
 import { dirname, join } from 'node:path';
 import { load, releaseJson, releasesJson } from './releases.mjs';
 import { movedPages } from './docs.mjs';
+import { faq, markdownAnswer } from './faq.mjs';
 
 const out = 'out';
 const { site, releases, current } = load();
@@ -35,6 +36,39 @@ const addresses = routes.filter((r) => r !== '/404').map((r) => (r === '/' ? '/'
 const urls = addresses.map((a) => `<url><loc>${site.url}${a}</loc><lastmod>${site.changed}</lastmod></url>\n`).join('');
 write(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`);
 write(join(out, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+
+// llms.txt: what Rattle is, the questions of /faq/ and every page with its own title and description, for AI tools.
+const inPage = (address, pattern) => {
+  const found = readFileSync(join(out, address, 'index.html'), 'utf8').match(pattern)?.[1];
+  if (!found) throw new Error(`finish: ${address} has no title or description`);
+  return found.replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+};
+const pageList = addresses.map((a) => `- [${inPage(a, /<title>([^<]*)<\/title>/)}](${site.url}${a}): ${inPage(a, /<meta name="description" content="([^"]*)"/)}`);
+write(
+  join(out, 'llms.txt'),
+  `# Rattle
+
+> Rattle is a programming language that proves your code does what you say it does. You write functions as in Rust, and contracts and proofs in AnTT, a proof assistant. Anthropic created Rattle and doesn’t maintain it. The Rattle Foundation, an independent community project, does. The current release is ${site.release} (${site.tag}, ${site.released}).
+
+## Install
+
+- Linux, x86-64: \`curl -fsSL ${site.url}/install.sh | sh\`
+- Windows, x86-64, in PowerShell: \`irm ${site.url}/install.ps1 | iex\`
+
+## Questions
+
+${faq(site).map((f) => `### ${f.question}\n\n${markdownAnswer(f.answer, site.url)}\n`).join('\n')}
+## Pages
+
+${pageList.join('\n')}
+
+## Elsewhere
+
+- [Documentation](https://docs.rattlefoundation.org/): the guide, the reference and how to prove; it has [an llms.txt of its own](https://docs.rattlefoundation.org/llms.txt)
+- [Source code](${site.repo})
+- [Releases](${site.repo}/releases)
+`,
+);
 
 // The check page is plain HTML with one script of its own (see app/routes/check.tsx).
 if (site.try !== false) {

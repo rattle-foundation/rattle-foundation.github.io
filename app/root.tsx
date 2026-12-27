@@ -14,8 +14,28 @@ export const links: Route.LinksFunction = () => [
   { rel: 'manifest', href: '/site.webmanifest' },
 ];
 
-// The name that Google shows above a result is read from this.
-const NAME = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Rattle', alternateName: 'Rattle programming language', url: `${site.url}/` };
+// The name that Google shows above a result is read from the first of these. The others say who publishes Rattle and
+// what there is to download.
+const publisher = { '@id': `${site.url}/#project` };
+const NAME = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'Rattle', alternateName: 'Rattle programming language', url: `${site.url}/`, publisher },
+    { '@type': 'Organization', ...publisher, name: 'Rattle Foundation', url: `${site.url}/`, logo: `${site.url}/icon-512.png`, sameAs: ['https://github.com/rattle-foundation', site.repo] },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Rattle',
+      description: 'A programming language that proves your code does what you say it does.',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Linux, Windows',
+      softwareVersion: site.tag.slice(1),
+      downloadUrl: `${site.url}/install/`,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      publisher,
+    },
+  ],
+};
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();

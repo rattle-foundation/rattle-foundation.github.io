@@ -32,7 +32,7 @@ export default function Project() {
       <h2>Take part</h2>
       <ul>
         <li>Pick a <a href={`${site.repo}/labels/good%20first%20issue`}>good first issue</a>. Each is small and says when it is done.</li>
-        <li>Look after an area: <a href={`${site.repo}/issues/192`}>the Mac needs people</a> most.</li>
+        <li>Look after an area: <a href={`${site.repo}/issues/787`}>the Mac needs people</a> most.</li>
         <li>Ask or tell us on <a href={site.chat}>Discord</a>.</li>
       </ul>
       <p>People and AI agents are both welcome. Your change is read whole before it is merged.</p>

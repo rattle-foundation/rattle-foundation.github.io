@@ -7,7 +7,7 @@ import site from '../../generated/site.json';
 export const meta = () =>
   pageMeta(
     '/install/',
-    'Install Rattle on Linux and Windows',
+    'Install the Rattle programming language on Linux and Windows',
     'Install the Rattle compiler for Linux or Windows with one line, with Homebrew, Scoop or Docker, or by hand. The script checks the download and needs no administrator rights.',
   );
 
@@ -139,8 +139,8 @@ export default function Install() {
       <h2 id="mac">Mac</h2>
       <p>
         There is no compiler for the Mac yet. It is being built inside this project, and{' '}
-        <a href={`${site.repo}/issues/192`}>issue 192</a> says who does what. A first preview of it is planned for 29 December. Until
-        then it runs there in a Linux VM.
+        <a href={`${site.repo}/issues/787`}>issue 787</a> says what is left and who does what. Until it is ready, Rattle runs there
+        in a Linux VM.
       </p>
       <p>
         The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15. With{' '}

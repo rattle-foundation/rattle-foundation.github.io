@@ -72,6 +72,7 @@ export function Footer() {
         <li><Link to="/rust/">From Rust</Link></li>
         <li><Link to="/speed/">Speed</Link></li>
         <li><Link to="/project/">Project</Link></li>
+        <li><Link to="/faq/">Questions</Link></li>
         <li><a href={site.repo}>Star on GitHub</a></li>
         <li><a href={site.chat}>Join the Discord</a></li>
         <li><a href={`${site.repo}/blob/main/LICENSE`}>Apache 2.0</a></li>

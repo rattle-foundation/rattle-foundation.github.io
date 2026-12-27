@@ -10,6 +10,7 @@ export default [
   route('proofs', 'routes/proofs.tsx'),
   route('rust', 'routes/rust.tsx'),
   route('project', 'routes/project.tsx'),
+  route('faq', 'routes/faq.tsx'),
   route('speed', 'routes/speed.tsx'),
   route('404', 'routes/not-found.tsx'),
   route('*', 'routes/not-found.tsx', { id: 'missing' }),
