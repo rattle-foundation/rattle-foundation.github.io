@@ -54,24 +54,56 @@ pick_fetcher() {
     if have curl; then FETCHER=curl; return 0; fi
     if have wget; then
         case $(wget --version 2>&1 | head -n 1) in
-            "GNU Wget"*) FETCHER=wget; return 0 ;;
+            "GNU Wget2"*) FETCHER=wget WGET2=1; return 0 ;;
+            "GNU Wget"*) FETCHER=wget WGET2=""; return 0 ;;
         esac
         die "this system has no curl, and its wget may not check certificates, so nothing was downloaded: install curl (apk add curl, or apt-get install curl) or GNU Wget (apk add wget, or apt-get install wget) and run this again."
     fi
     die "this needs curl or GNU Wget, and neither is installed, so nothing was downloaded."
 }
 
+# For an https:// address, curl and wget may use nothing else, also after a redirect. Only RATTLE_SITE and
+# RATTLE_DOWNLOAD_BASE, which you set yourself, can name anything else.
+only_https() { # URL
+    case $1 in https://*) printf '%s' '--proto =https --proto-redir =https' ;; esac
+}
+
+# With GNU Wget 1, the redirects of an https:// address are followed here, one at a time. GNU Wget2 (Fedora) has
+# an option that keeps it on https, and it prints the headers in another form.
+wget_to() { # URL DESTINATION, - for standard output
+    case $1 in https://*) ;; *) wget -q -O "$2" "$1"; return ;; esac
+    if [ -n "$WGET2" ]; then wget -q --https-enforce=hard -O "$2" "$1"; return; fi
+    w_url=$1 w_hops=0
+    while :; do
+        # -S writes the answer's head to standard error, which is caught; the file goes where it should.
+        w_status=0
+        { w_head=$(LC_ALL=C wget -nv -S --max-redirect=0 -O "$2" "$w_url" 2>&1 >&3) || w_status=$?; } 3>&1
+        [ "$w_status" -ne 0 ] || return 0
+        w_next=$(printf '%s\n' "$w_head" | tr -d '\r' | sed -n 's/^  [Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' | head -n 1)
+        case $w_next in
+            https://*) w_url=$w_next ;;
+            //*) w_url=https:$w_next ;;
+            /*) w_url=https://$(printf '%s' "${w_url#https://}" | sed 's,[/?#].*,,')$w_next ;;
+            *) return "$w_status" ;;
+        esac
+        w_hops=$((w_hops + 1))
+        [ "$w_hops" -le 5 ] || return 1
+    done
+}
+
 fetch_text() { # URL
-    if [ "$FETCHER" = curl ]; then curl -fsSL --retry 2 "$1" 2>/dev/null
-    else wget -qO- "$1" 2>/dev/null; fi
+    # shellcheck disable=SC2046 # the words of only_https are two options with their values
+    if [ "$FETCHER" = curl ]; then curl $(only_https "$1") -fsSL --retry 2 "$1" 2>/dev/null
+    else wget_to "$1" - 2>/dev/null; fi
 }
 
 fetch_file() { # URL DESTINATION
     if [ "$FETCHER" = curl ]; then
-        if [ -t 2 ]; then curl -fL --retry 3 -# -o "$2" "$1"
-        else curl -fsSL --retry 3 -o "$2" "$1"; fi
+        # shellcheck disable=SC2046
+        if [ -t 2 ]; then curl $(only_https "$1") -fL --retry 3 -# -o "$2" "$1"
+        else curl $(only_https "$1") -fsSL --retry 3 -o "$2" "$1"; fi
     else
-        wget -q -O "$2" "$1"
+        wget_to "$1" "$2"
     fi
 }
 
@@ -358,7 +390,7 @@ main() {
         tag=$(json_get tag); name=$(json_get name)
         file=$(json_get linux_file); want=$(json_get linux_sha256)
         bytes=$(json_get linux_bytes); unpacked=$(json_get linux_unpacked_bytes)
-        repo=$(json_get repo); sums_name=$(json_get sums_file)
+        sums_name=$(json_get sums_file)
         [ -n "$tag" ] && [ -n "$file" ] && [ -n "$want" ] && [ -n "$bytes" ] || die "release.json on the site is not complete"
         matches 'v?[A-Za-z0-9][A-Za-z0-9._-]{0,63}' "$tag" || die "release.json: the tag is not a release name"
         matches '[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}' "$name" || die "release.json: the name has odd characters"
@@ -366,14 +398,14 @@ main() {
         matches '[0-9a-f]{64}' "$want" || die "release.json: the checksum is not 64 hex digits"
         matches '[0-9]{1,12}' "$bytes" || die "release.json: the size is not a number"
         [ -z "$unpacked" ] || matches '[0-9]{1,13}' "$unpacked" || die "release.json: the unpacked size is not a number"
-        [ -z "$repo" ] || matches 'https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+' "$repo" || die "release.json: the repository is not on github.com"
         [ -z "$sums_name" ] || [ "$sums_name" = SHA256SUMS ] || die "release.json: the checksum file is not SHA256SUMS"
     else
         tag=$version name=$version file="" want="" bytes="" unpacked=""
-        repo=""; sums_name=SHA256SUMS
+        sums_name=SHA256SUMS
     fi
-    : "${repo:=$REPO_DEFAULT}" "${sums_name:=SHA256SUMS}"
-    dl=${RATTLE_DOWNLOAD_BASE:-$repo/releases/download}
+    : "${sums_name:=SHA256SUMS}"
+    # Always this project's repository, whatever release.json says: the site and GitHub have to agree.
+    dl=${RATTLE_DOWNLOAD_BASE:-$REPO_DEFAULT/releases/download}
 
     base=$RH/versions
     old=""
@@ -477,6 +509,9 @@ t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else 
         set -- "$STAGE"/x/*
         if [ $# = 1 ] && [ -d "$1" ]; then top=$1; fi
         [ -e "$top/cargo-rattle" ] || die "the archive does not hold cargo-rattle. Nothing was installed."
+        # What `cargo rattle toolchain install` compares with the release's sha256, so as not to download it again.
+        printf '{"format_version": 1, "sha256": "%s"}\n' "$got" >"$top/.rattle-toolchain.json" ||
+            die "cannot write in $top. Nothing was installed."
         mv "$top" "$base/$tag" || die "could not move the new version into place. Nothing was installed."
         say "Installed in $base/$tag"
     fi

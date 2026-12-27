@@ -33,14 +33,34 @@ jobs:
       - run: node tests/check.mjs --links
       - run: node tests/layout.mjs
       - run: node tests/click.mjs
+      # The install scripts: each test serves or fakes the site and the release itself.
+      - run: bash tests/install_fixed_repository.sh static/install.sh
+      - run: bash tests/install_https_only.sh static/install.sh
+      - run: bash tests/install_python.sh static/install.sh
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
           path: out
 
+  install-windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install_fixed_repository.ps1 static\install.ps1
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install_https_only.ps1 static\install.ps1
+        shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install_python.ps1 static\install.ps1
+        shell: cmd
+
   publish:
     if: github.ref == 'refs/heads/main'
-    needs: build
+    needs: [build, install-windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

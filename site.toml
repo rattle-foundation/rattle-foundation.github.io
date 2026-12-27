@@ -1,8 +1,8 @@
 # Change these with each release, and `changed` whenever a page changes.
-changed = "2026-12-25"
-release = "Preview 3"
-released = "25 December 2026"
-tag = "v0.1.0-preview.3"
+changed = "2026-12-27"
+release = "Preview 4"
+released = "27 December 2026"
+tag = "v0.1.0-preview.4"
 linux_size = "313 MB"
 windows_size = "65 MB"
 try_mb = "15"

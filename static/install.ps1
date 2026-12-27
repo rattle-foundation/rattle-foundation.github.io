@@ -35,9 +35,56 @@ function Install-Rattle {
 
     function Stop-Install([string]$m) { throw [System.InvalidOperationException]$m }
 
+    # For an https address the redirects are followed here, one at a time, the same way in Windows PowerShell 5.1
+    # and in PowerShell 7. RATTLE_SITE and RATTLE_DOWNLOAD_BASE, which you set yourself, can name other places.
+    #
+    function Open-Https([string]$url) {
+        $at = [Uri]$url
+        for ($hops = 0; $hops -le 5; $hops++) {
+            $request = [Net.WebRequest]::Create($at)
+            $request.AllowAutoRedirect = $false
+            try { $answer = $request.GetResponse() }
+            catch {
+                # PowerShell 7 throws for a redirect that it was told not to follow; the answer is inside.
+                $answer = $_.Exception.GetBaseException().Response
+                if (-not $answer) { throw }
+            }
+            $status = [int]$answer.StatusCode
+            if ($status -ge 200 -and $status -lt 300) { return $answer }
+            $next = if ($answer -is [Net.HttpWebResponse]) { $answer.Headers['Location'] } else { $null }
+            $answer.Close()
+            if ($status -lt 300 -or $status -ge 400 -or -not $next) { throw "$at answered $status" }
+            $at = New-Object System.Uri($at, $next)
+            if ($at.Scheme -ne 'https') { throw "a redirect leaves https: $at" }
+        }
+        throw "too many redirects: $url"
+    }
+
+    function Save-File([string]$url, [string]$path) {
+        if ($url -notlike 'https://*') {
+            $c = New-Object System.Net.WebClient
+            try { $c.DownloadFile($url, $path) } finally { $c.Dispose() }
+            return
+        }
+        $answer = Open-Https $url
+        try {
+            $from = $answer.GetResponseStream()
+            $to = [IO.File]::Create($path)
+            try { $from.CopyTo($to) } finally { $to.Dispose() }
+            if ($answer.ContentLength -ge 0 -and (Get-Item -LiteralPath $path).Length -ne $answer.ContentLength) {
+                throw 'the download stopped early'
+            }
+        } finally { $answer.Close() }
+    }
+
     function Get-Text([string]$url) {
-        $c = New-Object System.Net.WebClient
-        try { return $c.DownloadString($url) } finally { $c.Dispose() }
+        if ($url -notlike 'https://*') {
+            $c = New-Object System.Net.WebClient
+            try { return $c.DownloadString($url) } finally { $c.Dispose() }
+        }
+        $answer = Open-Https $url
+        try { return (New-Object IO.StreamReader($answer.GetResponseStream(), [Text.Encoding]::UTF8)).ReadToEnd() }
+        finally { $answer.Close() }
     }
 
     function Get-Json([string]$text) {
@@ -212,7 +259,6 @@ function Install-Rattle {
             $tag = [string]$rel.tag; $name = [string]$rel.name; $file = [string]$rel.windows_file
             $want = ([string]$rel.windows_sha256).ToLower(); $bytes = [double]$rel.windows_bytes
             $unpacked = if ($rel.windows_unpacked_bytes) { [double]$rel.windows_unpacked_bytes } else { 0 }
-            $repo = if ($rel.repo) { [string]$rel.repo } else { $repoDefault }
             $sumsName = if ($rel.sums_file) { [string]$rel.sums_file } else { 'SHA256SUMS' }
             # Nothing from the network is used before it fits a strict pattern, and none of it is ever run as code.
             if ($tag -cnotmatch '^v?[A-Za-z0-9][A-Za-z0-9._-]{0,63}$') { Stop-Install 'release.json: the tag is not a release name' }
@@ -220,13 +266,13 @@ function Install-Rattle {
             if ($file -cne 'rattle-x86_64-windows.zip') { Stop-Install 'release.json: the archive name is not one that Rattle publishes' }
             if ($want -cnotmatch '^[0-9a-f]{64}$') { Stop-Install 'release.json: the checksum is not 64 hex digits' }
             if ($bytes -le 0 -or $bytes -gt 1e12 -or $unpacked -lt 0 -or $unpacked -gt 1e13) { Stop-Install 'release.json: a size is not plausible' }
-            if ($repo -cnotmatch '^https://github\.com/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$') { Stop-Install 'release.json: the repository is not on github.com' }
             if ($sumsName -cne 'SHA256SUMS') { Stop-Install 'release.json: the checksum file is not SHA256SUMS' }
         } else {
             $tag = $Version; $name = $Version; $file = ''; $want = ''; $bytes = 0; $unpacked = 0
-            $repo = $repoDefault; $sumsName = 'SHA256SUMS'
+            $sumsName = 'SHA256SUMS'
         }
-        $dl = if ($env:RATTLE_DOWNLOAD_BASE) { $env:RATTLE_DOWNLOAD_BASE } else { "$repo/releases/download" }
+        # Always this project's repository, whatever release.json says: the site and GitHub have to agree.
+        $dl = if ($env:RATTLE_DOWNLOAD_BASE) { $env:RATTLE_DOWNLOAD_BASE } else { "$repoDefault/releases/download" }
 
         $old = ''
         if (Test-Path -LiteralPath $current) {
@@ -293,6 +339,7 @@ function Install-Rattle {
                     # each of those lines becomes an error record, and 'Stop' would end the install on the first one.
                     # So the native call runs under 'Continue', and only its exit status counts.
                     $flags = @('-fL', '--retry', '3', '-o', $zip)
+                    if ("$dl" -like 'https://*') { $flags = @('--proto', '=https', '--proto-redir', '=https') + $flags }
                     $quiet = [Console]::IsErrorRedirected -or [Console]::IsOutputRedirected
                     $keep = $ErrorActionPreference
                     $ErrorActionPreference = 'Continue'
@@ -306,8 +353,7 @@ function Install-Rattle {
                         Stop-Install "the download failed ($why). Nothing was installed."
                     }
                 } else {
-                    $c = New-Object System.Net.WebClient
-                    try { $c.DownloadFile("$dl/$tag/$file", $zip) } catch { Stop-Install 'the download failed. Nothing was installed.' } finally { $c.Dispose() }
+                    try { Save-File "$dl/$tag/$file" $zip } catch { Stop-Install 'the download failed. Nothing was installed.' }
                 }
 
                 $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
