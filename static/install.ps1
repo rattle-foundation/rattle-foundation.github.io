@@ -4,7 +4,7 @@
 #
 # With options (Windows PowerShell 5.1 and PowerShell 7):
 #
-#   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0-preview.1
+#   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0
 #   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Uninstall
 #
 # What it does: it reads which release is current from SITE/release.json, downloads that
@@ -144,10 +144,10 @@ function Install-Rattle {
             Say '  irm https://rattlefoundation.org/install.ps1 | iex'
             Say ''
             Say 'With options, in the same window:'
-            Say '  & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0-preview.1'
+            Say '  & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0'
             Say ''
             Say 'Options:'
-            Say '  -Version TAG     Install this release (for example v0.1.0-preview.1). A version that'
+            Say '  -Version TAG     Install this release (for example v0.1.0). A version that'
             Say '                   is already installed is switched to, without a download.'
             Say '  -NoModifyPath    Leave your PATH alone and print the line to add.'
             Say '  -Uninstall       Remove what this installer put in ~\.rattle, and its PATH entry.'
@@ -167,7 +167,7 @@ function Install-Rattle {
             Say "  curl -fsSL $site/install.sh | sh"
             Say 'There is no download for the Mac yet, so nothing was installed.'
             Say 'What works there today: the proof checker AnTT runs on Apple silicon.'
-            Say "The Mac port is issue 192: $repoDefault/issues/192"
+            Say "The Mac port is issue 787: $repoDefault/issues/787"
             $global:LASTEXITCODE = 1
             return
         }

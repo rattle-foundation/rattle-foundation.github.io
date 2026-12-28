@@ -176,7 +176,7 @@ export function Install() {
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CHOOSE }} />
       <p className="install-line">
         <a href={`${site.repo}/releases/tag/${site.tag}`}>{site.release}</a>
-        <span>early research, not audited</span>
+        <span>early, not audited</span>
         <span data-only="windows">proofs need Linux</span>
         <span data-only="macos">
           <Link to="/install/#mac">no Rattle compiler for the Mac yet</Link>

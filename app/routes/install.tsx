@@ -45,7 +45,10 @@ export default function Install() {
       title="Install Rattle"
       lede="Run one line. It downloads the current release, checks it, and puts it in your home folder. It needs no administrator rights, and it sends nothing anywhere."
     >
-      <p className="small center">{site.release} is early, and nobody has audited it. Use it on code that you trust.</p>
+      <p className="small center">
+        {site.release} is early, nobody has audited it, and it has known holes. Use it only on code that you trust.{' '}
+        <a href={`${site.repo}/blob/${site.tag}/docs/promises.md`}>What Rattle 0.1 promises</a>
+      </p>
 
       <h2 id="linux">Linux</h2>
       <Command>{linux.command}</Command>
@@ -93,8 +96,8 @@ export default function Install() {
       <h2 id="windows">Windows</h2>
       <Command>{windows.command}</Command>
       <p>
-        In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {site.windows_size}. Programs compile and
-        run on Windows, but nothing can be proved there yet: <code>cargo-rattle prove</code> needs Linux.
+        In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {site.windows_size}. Windows support is a preview.
+        Programs compile and run there, but nothing can be proved yet: <code>cargo-rattle prove</code> needs Linux.
       </p>
       <details>
         <summary>WSL, Scoop, and the warning from Windows</summary>

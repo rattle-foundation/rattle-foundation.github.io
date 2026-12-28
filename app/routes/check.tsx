@@ -88,7 +88,7 @@ export default function Check() {
       </p>
       <p>
         This checker was built from <a href={`${site.repo}/commit/${site.try_commit}`}>commit <code>{site.try_commit}</code></a> of the
-        Rattle repository. It is newer than {site.release}, so the <code>antt</code> that you install may differ from it.
+        Rattle repository. It is not the commit of {site.release}, so the <code>antt</code> that you install may differ from it.
       </p>
       <p>
         This checks AnTT, the language that Rattle’s contracts and proofs are written in. It does not compile Rattle or prove a

@@ -22,7 +22,7 @@ export const faq = (site) => [
     id: 'windows',
     question: 'Does Rattle run on Windows?',
     answer: [
-      'Yes. Programs build and run on Windows with an x86-64 processor. Proving them needs Linux for now. [Install Rattle on Windows](/install/#windows).',
+      'Yes, as a preview. Programs build and run on Windows with an x86-64 processor. Proving them needs Linux for now. [Install Rattle on Windows](/install/#windows).',
     ],
   },
   {
@@ -51,7 +51,7 @@ export const faq = (site) => [
     id: 'production',
     question: 'Is Rattle ready for production?',
     answer: [
-      `Not yet. ${site.release} is an early release that nobody has audited, and it has known holes. Use it on code that you trust. [What a proof guarantees](/proofs/) says how far you can rely on one.`,
+      `Not for anything critical. ${site.release} is a stable release for trying Rattle on real projects. Nobody has audited it, and it has known holes. Use it only on code that you trust. [What Rattle 0.1 promises](${site.repo}/blob/${site.tag}/docs/promises.md) says what you can count on, and [what a proof guarantees](/proofs/) how far you can rely on one.`,
     ],
   },
   {
