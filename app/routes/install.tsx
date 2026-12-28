@@ -7,8 +7,8 @@ import site from '../../generated/site.json';
 export const meta = () =>
   pageMeta(
     '/install/',
-    'Install the Rattle programming language on Linux and Windows',
-    'Install the Rattle compiler for Linux or Windows with one line, with Homebrew, Scoop or Docker, or by hand. The script checks the download and needs no administrator rights.',
+    'Install the Rattle programming language on Linux, Windows and Mac',
+    'Install the Rattle compiler on Linux or Windows with one line, or a preview on a Mac. Also with Homebrew, Scoop or Docker, or by hand. No administrator rights needed.',
   );
 
 const [linux, windows, mac] = SYSTEMS;
@@ -36,7 +36,7 @@ const FIELDS: [string, React.ReactNode][] = [
   ['folder', 'The one folder at the top of the archive.'],
   ['bin', <>The programs in it, each with its path below <code>folder</code>, for example <code>"cargo-rattle": "cargo-rattle"</code>.</>],
   ['can_prove', <><code>true</code> if the package holds the proof kit. Only the Linux package of Rattle does.</>],
-  ['needs', <>What the machine needs: <code>avx2</code> for the processor, <code>macos&gt;=11</code> for the system, <code>python&gt;=3.11</code> for <code>cargo-rattle</code>. The list is empty if nothing is needed.</>],
+  ['needs', <>What the machine needs: <code>avx2</code> for the processor, <code>macos&gt;=15</code> for the compiler on a Mac and <code>macos&gt;=11</code> for AnTT there, <code>python&gt;=3.11</code> for <code>cargo-rattle</code>. The list is empty if nothing is needed.</>],
 ];
 
 export default function Install() {
@@ -141,9 +141,9 @@ export default function Install() {
 
       <h2 id="mac">Mac</h2>
       <p>
-        There is no compiler for the Mac yet. It is being built inside this project, and{' '}
-        <a href={`${site.repo}/issues/787`}>issue 787</a> says what is left and who does what. Until it is ready, Rattle runs there
-        in a Linux VM.
+        A preview of the compiler runs on Apple silicon with macOS 15 or newer. Programs build and run, and no proof covers them. The
+        script above does not install it: <a href={`${download}/rattle-aarch64-macos.tar.gz`}>download the package</a> and read{' '}
+        <a href={`${site.repo}/blob/${site.tag}/rattle/docs/macos.md`}>Rattle on macOS</a>. For proofs, use Linux, for example in a VM.
       </p>
       <p>
         The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15. With{' '}

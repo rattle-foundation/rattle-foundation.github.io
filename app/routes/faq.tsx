@@ -8,7 +8,7 @@ export const meta = () => [
   ...pageMeta(
     '/faq/',
     'Is Rattle still maintained? Questions about the Rattle language',
-    'Rattle is maintained by volunteers, with downloads for Linux and Windows. Short answers on the Mac, Rust, AI agents, Anthropic, Open Rattle and production use.',
+    'Rattle is maintained by volunteers, with downloads for Linux, Windows and Mac. Short answers on the Mac, Rust, AI agents, Anthropic, Open Rattle and production use.',
   ),
   {
     'script:ld+json': {
@@ -38,7 +38,7 @@ export default function Faq() {
   return (
     <Doc
       title="Questions about Rattle"
-      lede={`Rattle is a programming language that proves your code does what you say it does. Volunteers maintain it here, and ${site.release} runs on Linux and Windows.`}
+      lede={`Rattle is a programming language that proves your code does what you say it does. Volunteers maintain it here, and ${site.release} runs on Linux and Windows, and as a preview on a Mac.`}
     >
       {faq.map((f) => (
         <section key={f.id}>

@@ -179,7 +179,7 @@ export function Install() {
         <span>early, not audited</span>
         <span data-only="windows">proofs need Linux</span>
         <span data-only="macos">
-          <Link to="/install/#mac">no Rattle compiler for the Mac yet</Link>
+          <Link to="/install/#mac">the Mac compiler is a preview, without proofs</Link>
         </span>
         <span className="no-script">
           <Link to="/install/">Windows and Mac</Link>

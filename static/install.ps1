@@ -165,9 +165,8 @@ function Install-Rattle {
         if (-not $isWin) {
             Say 'This is not Windows. For Linux, run:'
             Say "  curl -fsSL $site/install.sh | sh"
-            Say 'There is no download for the Mac yet, so nothing was installed.'
-            Say 'What works there today: the proof checker AnTT runs on Apple silicon.'
-            Say "The Mac port is issue 787: $repoDefault/issues/787"
+            Say 'This script does not install Rattle on a Mac, so nothing was installed.'
+            Say "A preview of the compiler, without proofs, is on the install page: $site/install/#mac"
             $global:LASTEXITCODE = 1
             return
         }

@@ -27,7 +27,7 @@ const NAME = {
       name: 'Rattle',
       description: 'A programming language that proves your code does what you say it does.',
       applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'Linux, Windows',
+      operatingSystem: 'Linux, Windows, macOS',
       softwareVersion: site.tag.slice(1),
       downloadUrl: `${site.url}/install/`,
       license: 'https://www.apache.org/licenses/LICENSE-2.0',

@@ -299,9 +299,8 @@ check_system() {
     case $os in
         Linux) ;;
         Darwin)
-            say "Rattle has no download for the Mac yet, so nothing was installed."
-            say "What works there today: the proof checker AnTT, on Apple silicon: $SITE/install/"
-            say "The Mac port is issue 787: $REPO_DEFAULT/issues/787"
+            say "This script does not install Rattle on a Mac, so nothing was installed."
+            say "A preview of the compiler, without proofs, is on the install page: $SITE/install/#mac"
             exit 1 ;;
         MINGW*|MSYS*|CYGWIN*)
             say "This is a Windows shell. Open PowerShell and run:"
