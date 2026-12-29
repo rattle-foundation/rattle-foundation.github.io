@@ -70,6 +70,12 @@ export default function Install() {
           <code>cargo-rattle</code> with 3.11.
         </p>
         <p>
+          It also uses <code>tar</code>, <code>xz</code> (or Python’s <code>lzma</code>), <code>sha256sum</code> (or{' '}
+          <code>shasum</code> or <code>openssl</code>), <code>grep</code>, <code>uname</code> and the usual file tools (<code>cat</code>,{' '}
+          <code>chmod</code>, <code>ln</code>, <code>ls</code>, <code>mkdir</code>, <code>mv</code>, <code>readlink</code>,{' '}
+          <code>rm</code>, <code>rmdir</code>). If one is missing, it names it and installs nothing.
+        </p>
+        <p>
           You don’t need a big machine. The first program that <code>cargo-rattle new</code> writes builds in 0.2 seconds, and proves
           in about 7 seconds with 4 GB of memory, 15 with 2 GB and 24 with 1 GB, for the whole of <code>cargo-rattle prove</code>,
           measured with preview 2 on four threads of a cloud server. The listings on this site show only its proof step, which is

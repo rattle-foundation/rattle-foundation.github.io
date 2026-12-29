@@ -37,6 +37,7 @@ jobs:
       - run: bash tests/install_fixed_repository.sh static/install.sh
       - run: bash tests/install_https_only.sh static/install.sh
       - run: bash tests/install_python.sh static/install.sh
+      - run: bash tests/install_needs.sh static/install.sh
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:

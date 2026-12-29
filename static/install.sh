@@ -25,6 +25,20 @@ err() { printf 'error: %s\n' "$*" >&2; }
 die() { err "$*"; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# A carriage return, which release.json and SHA256SUMS may carry at the end of a line.
+CR=$(printf '\r')
+
+# need WHAT-DID-NOT-HAPPEN PROGRAM...: the programs that the shell can't replace are asked for here, before anything
+# is downloaded or removed, so that a missing one is named.
+need() {
+    n_done=$1 n_missing=""
+    shift
+    for n_prog in "$@"; do
+        have "$n_prog" || n_missing="$n_missing${n_missing:+, }$n_prog"
+    done
+    [ -z "$n_missing" ] || die "not found on this system: $n_missing. Install what is missing and run this again. $n_done"
+}
+
 usage() {
     cat <<'EOF'
 Installs Rattle for your user, with no root. It keeps every version it installed.
@@ -42,7 +56,8 @@ Options:
 Without options it installs the current release. Run it again later to update: the old
 version stays, and the last line says how to go back.
 
-Needs Linux on x86-64 with AVX2, Python 3.11 or newer, curl or GNU Wget, and tar.
+Needs Linux on x86-64 with AVX2, Python 3.11 or newer, curl or GNU Wget, sha256sum (or shasum or openssl),
+tar, xz (or a Python with lzma), grep, uname, cat, chmod, ln, ls, mkdir, mv, readlink, rm and rmdir.
 Files go to ~/.rattle (set RATTLE_HOME to use another folder).
 EOF
 }
@@ -53,7 +68,7 @@ EOF
 pick_fetcher() {
     if have curl; then FETCHER=curl; return 0; fi
     if have wget; then
-        case $(wget --version 2>&1 | head -n 1) in
+        case $(wget --version 2>&1) in
             "GNU Wget2"*) FETCHER=wget WGET2=1; return 0 ;;
             "GNU Wget"*) FETCHER=wget WGET2=""; return 0 ;;
         esac
@@ -79,11 +94,22 @@ wget_to() { # URL DESTINATION, - for standard output
         w_status=0
         { w_head=$(LC_ALL=C wget -nv -S --max-redirect=0 -O "$2" "$w_url" 2>&1 >&3) || w_status=$?; } 3>&1
         [ "$w_status" -ne 0 ] || return 0
-        w_next=$(printf '%s\n' "$w_head" | tr -d '\r' | sed -n 's/^  [Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]: *//p' | head -n 1)
+        w_next=""
+        while IFS= read -r w_line; do
+            case $w_line in
+                "  "[Ll][Oo][Cc][Aa][Tt][Ii][Oo][Nn]:*)
+                    w_next=${w_line#*:}
+                    w_next=${w_next#"${w_next%%[! ]*}"}
+                    w_next=${w_next%"$CR"}
+                    break ;;
+            esac
+        done <<EOF
+$w_head
+EOF
         case $w_next in
             https://*) w_url=$w_next ;;
             //*) w_url=https:$w_next ;;
-            /*) w_url=https://$(printf '%s' "${w_url#https://}" | sed 's,[/?#].*,,')$w_next ;;
+            /*) w_host=${w_url#https://}; w_url=https://${w_host%%[/?#]*}$w_next ;;
             *) return "$w_status" ;;
         esac
         w_hops=$((w_hops + 1))
@@ -107,25 +133,48 @@ fetch_file() { # URL DESTINATION
     fi
 }
 
-sha256_of() { # FILE
-    if have sha256sum; then sha256sum "$1" | cut -d' ' -f1
-    elif have shasum; then shasum -a 256 "$1" | cut -d' ' -f1
-    elif have openssl; then openssl dgst -sha256 "$1" | sed 's/^.*= //'
+sha256_of() { # FILE, read from standard input, so that no file name is printed (a backslash in one changes the line)
+    if have sha256sum; then h_out=$(sha256sum <"$1") || return 1; printf '%s\n' "${h_out%% *}"
+    elif have shasum; then h_out=$(shasum -a 256 <"$1") || return 1; printf '%s\n' "${h_out%% *}"
+    elif have openssl; then h_out=$(openssl dgst -sha256 <"$1") || return 1; printf '%s\n' "${h_out##*= }"
     else return 1; fi
 }
 
 json_get() { # KEY, reads $RELEASE_JSON (one "key": value per line)
-    printf '%s\n' "$RELEASE_JSON" | tr -d '\r' |
-        sed -n 's/^[[:space:]]*"'"$1"'":[[:space:]]*"\{0,1\}\([^",]*\)"\{0,1\},\{0,1\}[[:space:]]*$/\1/p' |
-        head -n 1
+    while IFS= read -r j_line; do
+        j_line=${j_line%"$CR"}
+        j_line=${j_line#"${j_line%%[![:space:]]*}"}
+        case $j_line in "\"$1\":"*) ;; *) continue ;; esac
+        j_val=${j_line#"\"$1\":"}
+        j_val=${j_val#"${j_val%%[![:space:]]*}"}
+        j_val=${j_val%"${j_val##*[![:space:]]}"}
+        j_val=${j_val%,}
+        j_val=${j_val#\"}
+        j_val=${j_val%\"}
+        case $j_val in *[\",]*) continue ;; esac
+        printf '%s\n' "$j_val"
+        break
+    done <<EOF
+$RELEASE_JSON
+EOF
 }
 
 sums_get() { # FILE, reads $SUMS (the text of SHA256SUMS)
-    printf '%s\n' "$SUMS" | tr -d '\r' | awk -v f="$1" '{ n = $2; sub(/^\*/, "", n); if (n == f) { print $1; exit } }'
+    while read -r u_sum u_name u_rest; do
+        u_name=${u_name%"$CR"}
+        if [ "${u_name#\*}" = "$1" ]; then printf '%s\n' "$u_sum"; break; fi
+    done <<EOF
+$SUMS
+EOF
 }
 
 human() { # BYTES -> "643 MB"
-    awk -v b="$1" 'BEGIN { if (b >= 1e9) printf "%.1f GB", b / 1e9; else printf "%d MB", (b + 999999) / 1e6 }'
+    if [ "$1" -ge 1000000000 ]; then
+        m_tenths=$((($1 + 50000000) / 100000000))
+        printf '%d.%d GB' $((m_tenths / 10)) $((m_tenths % 10))
+    else
+        printf '%d MB' $((($1 + 999999) / 1000000))
+    fi
 }
 
 # matches REGEX VALUE: the whole value, on one line, fits the extended regex. Everything that comes from
@@ -151,7 +200,13 @@ find_python() {
 }
 
 shell_quoted() { # TEXT, for the inside of double quotes
-    printf '%s' "$1" | sed 's/[\\"$`]/\\&/g'
+    q_rest=$1 q_out=""
+    while [ -n "$q_rest" ]; do
+        q_char=${q_rest%"${q_rest#?}"}
+        q_rest=${q_rest#?}
+        case $q_char in [\\\"\$\`]) q_out=$q_out\\$q_char ;; *) q_out=$q_out$q_char ;; esac
+    done
+    printf '%s' "$q_out"
 }
 
 # cargo-rattle starts with `#!/usr/bin/env python3`. Where that is too old, $RH/bin/cargo-rattle starts the same
@@ -196,7 +251,7 @@ env_line() { # prints the line that goes into the startup files
     if [ "$RH" = "$HOME/.rattle" ]; then
         printf '. "$HOME/.rattle/env"  %s\n' "$MARKER"
     else
-        printf '. "%s/env"  %s\n' "$(printf '%s' "$RH" | sed 's/[\\"$`]/\\&/g')" "$MARKER"
+        printf '. "%s/env"  %s\n' "$(shell_quoted "$RH")" "$MARKER"
     fi
 }
 
@@ -212,7 +267,7 @@ profile_files() { # the startup files to change, one per line
 
 # shellcheck disable=SC2016 # the $PATH is meant to reach the env file as it is
 write_env_file() {
-    esc=$(printf '%s' "$RH" | sed 's/[\\"$`]/\\&/g')
+    esc=$(shell_quoted "$RH")
     {
         printf '# The folder of the active Rattle, put on PATH once.\n'
         printf 'case ":${PATH}:" in\n'
@@ -288,7 +343,11 @@ do_uninstall() {
     remove_from_profiles
     if [ -d "$RH" ]; then
         # shellcheck disable=SC2012 # only shown to the reader
-        say "Left in $RH, because this installer did not make it: $(ls -A "$RH" | tr '\n' ' ')"
+        left=""
+        for d in "$RH"/* "$RH"/.[!.]* "$RH"/..?*; do
+            if [ -e "$d" ] || [ -L "$d" ]; then left="$left${d##*/} "; fi
+        done
+        say "Left in $RH, because this installer did not make it: $left"
     fi
     say "Open a new terminal so that PATH forgets it."
 }
@@ -349,6 +408,7 @@ main() {
 
     if [ "$uninstall" = 1 ]; then
         say "Removing the Rattle versions in $RH and the lines this installer added to your startup files."
+        need "Nothing was removed." cat grep ls mktemp rm rmdir
         do_uninstall; return 0
     fi
     if [ "$modify_path" = 1 ]; then
@@ -357,6 +417,7 @@ main() {
         say "Installing Rattle: downloading from github.com/rattle-foundation/rattle and unpacking into $RH. Your startup files stay as they are. No root."
     fi
 
+    need "Nothing was installed." uname grep cat chmod ln ls mkdir mv readlink rm rmdir
     check_system
 
     case $version in
@@ -371,7 +432,8 @@ main() {
     sha256_of /dev/null >/dev/null 2>&1 || die "this needs sha256sum, shasum or openssl, and none is installed"
     if ! find_python; then
         if have python3; then
-            die "Rattle needs Python 3.11 or newer, and this python3 is $(python3 -V 2>&1 | sed 's/^Python //'), and no python3.11 or newer was found beside it. Install one (on Ubuntu 22.04: sudo apt install python3.11) and run this again. Nothing was installed."
+            py_old=$(python3 -V 2>&1)
+            die "Rattle needs Python 3.11 or newer, and this python3 is ${py_old#Python }, and no python3.11 or newer was found beside it. Install one (on Ubuntu 22.04: sudo apt install python3.11) and run this again. Nothing was installed."
         else
             die "Rattle needs Python 3.11 or newer, and python3 is not installed. Nothing was installed."
         fi
@@ -409,7 +471,7 @@ main() {
 
     base=$RH/versions
     old=""
-    if [ -L "$RH/current" ]; then old=$(readlink "$RH/current" 2>/dev/null | sed 's|.*/||'); fi
+    if [ -L "$RH/current" ]; then old=$(readlink "$RH/current" 2>/dev/null); old=${old##*/}; fi
 
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
@@ -462,14 +524,19 @@ main() {
                 else
                     die "this release is a .tar.xz and neither xz nor Python's lzma is available. Install xz (package xz or xz-utils) and run this again."
                 fi ;;
-            *.tar.gz|*.tgz) unpack=gzip; have gzip || die "gzip is not installed" ;;
+            *.tar.gz|*.tgz) unpack=gzip; have gzip || die "not found on this system: gzip. Nothing was installed." ;;
             *) die "do not know how to unpack $file" ;;
         esac
 
         # Disk: the archive and what it unpacks to are on disk together for a moment.
         if [ -n "$bytes" ]; then
             need=$(( (${unpacked:-0} + bytes) / 1024 + 1 ))
-            free=$(df -Pk "$base" 2>/dev/null | awk 'NR == 2 { print $4 }')
+            # Without df, or where it says something else, the check is left out.
+            free=""
+            { read -r _; read -r _ _ _ free _; } <<EOF
+$(df -Pk "$base" 2>/dev/null)
+EOF
+            case $free in *[!0-9]*) free="" ;; esac
             if [ -n "$free" ] && [ "$free" -lt "$need" ]; then
                 die "not enough free disk in $base: $(human $((need * 1024))) are needed (download and unpacked), $(human $((free * 1024))) are free. Nothing was installed."
             fi
@@ -531,7 +598,8 @@ t.extractall(".", **({"filter": "data"} if hasattr(tarfile, "data_filter") else 
     if [ "$modify_path" = 1 ]; then
         if [ -n "$CHANGED_FILES" ]; then
             say "Added this line, so that new terminals find Rattle, to:$CHANGED_FILES"
-            say "  $(env_line | sed "s/  $MARKER\$//")"
+            shown=$(env_line)
+            say "  ${shown%"  $MARKER"}"
         else
             say "Your startup files already put Rattle on PATH."
         fi
