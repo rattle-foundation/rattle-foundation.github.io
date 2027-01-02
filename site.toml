@@ -1,10 +1,10 @@
 # Change these with each release, and `changed` whenever a page changes.
-changed = "2026-12-27"
-release = "Preview 4"
-released = "27 December 2026"
-tag = "v0.1.0-preview.4"
-linux_size = "313 MB"
-windows_size = "65 MB"
+changed = "2027-01-02"
+release = "0.1.0"
+released = "2 January 2027"
+tag = "v0.1.0"
+linux_size = "319 MB"
+windows_size = "67 MB"
 try_mb = "15"
 # false leaves the page /check/, its menu entry and the files of /try/ out of the site.
 try = true

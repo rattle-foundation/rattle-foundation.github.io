@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving euclid v0.1.0 (.)
+summary: src/main.rt:8: `gcd`: the proof did not show that the invariant of loop `b` still holds after a turn.
+help: the invariant may be too weak or wrong. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `gcd` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
@@ -29,6 +31,27 @@ error: `gcd` has goals that its tactic doesn't prove
       gcd-loop-b-preserved known = grind_qf
 
 found 1 error
-error: the theorem of `euclid` failed, so nothing is proved
+open: 2 goals not proved (each is above, with the facts that it may use):
+  src/main.rt:8  gcd-loop-b-preserved : gcd.loop-b { this-call = this-call; args = args; a = loop-b.b; b = b.result; a-initial = args.a; b-initial = args.b; }
+  src/main.rt:8  gcd-loop-b-smaller : (gcd.loop-b-measure { args = { a = args.a; b = args.b; }; a = loop-b.b; b = b.result; }) < (gcd.loop-b-measure { args = { a = args.a; b = args.b; }...
+help: to answer `gcd-loop-b-preserved` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.euclid.crate.needs use gcd-loop-b-preserved-goal
+  -- known.this-call : ThisCall
+  -- known.args : { a : ℕ; b : ℕ; }
+  -- known.ranges : { a : args.a < (2 ^ 64); b : args.b < (2 ^ 64); }
+  -- known.loop-b : { a : ℕ; b : ℕ; invariant : gcd.loop-b { this-call = this-call; args = args; a = loop-b.a; b = loop-b.b; a-initial = args.a; b-initi...
+  -- known.ranges-loop-b : { a; b; }
+  -- known.loop-b-test : { is : ¬ (loop-b.b ≡ 0); }
+  -- known.rest : { result : ℕ; is : rest.result ≡ loop-b.a % loop-b.b; range : rest.result < (2 ^ 64); }
+  -- known.b : { result : ℕ; is : b.result ≡ rest.result + 1; range : b.result < (2 ^ 64); }
+  -- to show: gcd.loop-b { this-call = this-call; args = args; a = loop-b.b; b = b.result; a-initial = args.a; b-initial = args.b; }
+  pub gcd-loop-b-preserved {𝓁} : gcd-loop-b-preserved-goal {𝓁}
+  gcd-loop-b-preserved known = grind_qf
+error: the proof of `euclid` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 5.2
+seconds 2.4

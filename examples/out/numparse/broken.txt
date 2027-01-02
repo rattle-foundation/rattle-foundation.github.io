@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving numparse v0.1.0 (.)
+summary: src/main.rt:12: `parse`: the proof did not show that the invariant of loop `c` still holds after a turn.
+help: the invariant may be too weak or wrong. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `parse` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
@@ -50,6 +52,31 @@ error: `parse` has goals that its tactic doesn't prove
       parse-loop-c-preserved known = grind_qf
 
 found 1 error
-error: the theorem of `numparse` failed, so nothing is proved
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:12  parse-loop-c-preserved : parse.loop-c { this-call = this-call; args = args; text = args.text; value = value.result; c-iterator = borrow-next.new; value-initial = 0; c-itera...
+help: to answer `parse-loop-c-preserved` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.numparse.crate.needs use parse-loop-c-preserved-goal
+  -- known.this-call : ThisCall
+  -- known.args : { text : slice-RefSlice-Value ℕ; }
+  -- known.target : Target
+  -- known.target-width : address_space target ≡ 2 ^ usize_bits
+  -- known.ranges : { text-length : (2 * (length args.text.now)) < (address_space target); text-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.text.no...
+  -- known.len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.text, result = len.result; }; range : len.result < (addr...
+  -- known.if-len-eq0 : { is : ¬ (len.result ≡ 0); }
+  -- known.into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.text, result = into_iter....
+  -- known.loop-c : { value : ℕ; c-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most ...
+  -- known.ranges-loop-c : { value : loop-c.value < (2 ^ 64); }
+  -- known.borrow-next : { new : slice-iter-Iter-Value ℕ; }
+  -- known.next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-c.c-i...
+  -- and 6 more lines, above
+  -- to show: parse.loop-c { this-call = this-call; args = args; text = args.text; value = value.result; c-iterator = borrow-next.new; value-initial = 0; c-itera...
+  pub parse-loop-c-preserved {𝓁} : parse-loop-c-preserved-goal {𝓁}
+  parse-loop-c-preserved known = grind_qf
+error: the proof of `numparse` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.4
+seconds 2.5

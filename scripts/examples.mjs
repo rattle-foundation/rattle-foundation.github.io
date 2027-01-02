@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 
 const DIR = fileURLToPath(new URL('../examples', import.meta.url));
-const PACKAGE = 'Preview 2'; // the compiler package that run.sh proved the programs with; the outputs on the pages are from it
+const PACKAGE = 'Rattle 0.1.0'; // the compiler package that run.sh proved the programs with; the outputs on the pages are from it
 
 const readText = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const read = (name, path) => readText(join(DIR, name, path));
@@ -138,16 +138,20 @@ function refusalLines(text) {
       skipping = false;
       seen = true;
     } else if (line.startsWith('      -- no longer known')) skipping = true;
+    else if (line.startsWith('      -- Take ') && seen && !skipping) {
+      out.push('…'); // the values once more, in the proof's own names: too long for a page
+      skipping = true;
+    }
     else if (line.startsWith('      -- ') && !skipping && seen) out.push(line);
     else if (line.startsWith('    if a goal is false')) out.push('…');
-    else if (line.startsWith('error: the theorem')) out.push(line);
+    else if (line.startsWith('error: the proof of')) out.push(line);
   }
   return out.join('\n').replace(/\n…\n…/g, '\n…');
 }
 
 function answerHtml(text) {
   const shown = esc(text);
-  return shown.includes('at `known') ? shown.replace(/(at `known[\s\S]*?\n?[^\n]*`)(?=\n|$)/g, '<b>$1</b>') : shown;
+  return shown.replace(/(?<=and the goal fails, )(at [^\n]*)/g, '<b>$1</b>');
 }
 
 function pair(name, meta) {
@@ -233,7 +237,7 @@ function makeStep(name) {
   }
   text += refers && ref ? ` The package has to be called <code>${name}</code>, because the code says <code>${ref}</code>.` : ` Call it <code>${name}</code> to get the output below.`;
   if (!own.includes('proofs/Lib.antt')) text += ' Leave the <code>proofs/Lib.antt</code> that <code>new</code> wrote as it is.';
-  return `<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>${commands.join('\n')}</code></pre>\n<p>${text}</p>\n<p>On Windows, <code>cargo-rattle run</code> works, and <code>cargo-rattle prove</code> needs Linux.</p>`;
+  return `<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>${commands.join('\n')}</code></pre>\n<p>${text}</p>\n<p>On Windows, <code>cargo-rattle run</code> works, and <code>cargo-rattle prove</code> needs the <a href="/install/#windows">proof kit</a>.</p>`;
 }
 
 function body(name, meta, source) {

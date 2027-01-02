@@ -1,16 +1,19 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving inbounds v0.1.0 (.)
      Proving the program `inbounds` as a whole
-      Proved `inbounds` (5 steps, 5.8s)
+      Proved `inbounds` (5 steps, 3.9s) for x86_64-linux
         Made the proved program target/prove/bin/inbounds
-note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+note: this proof is for no features (another feature set is another program).
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (`requires`, `ensures`, and specs/ if there is one), and nothing about whether they say enough: read them.
+note: 1 `#[unconfined]` function; `cargo rattle status` lists it
 exit 0
-seconds 10.6
+seconds 4.1
 ---run
 Some(15)
 None
 ---status
 inbounds v0.1.0
+proof target: x86_64-linux
 
 inbounds (program, 1 file): proved
   covered by the verdict of `inbounds`
@@ -18,4 +21,5 @@ inbounds (program, 1 file): proved
   no-contract  inbounds::main  src/main.rt:22  (unconfined)
 
 1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
-every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+foreign functions are found here by reading the source, which can miss some; `cargo rattle prove` asks the compiler
+every proof rests on the compiler, the proof checker and the standard library's contracts (https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/THREAT_MODEL.md)

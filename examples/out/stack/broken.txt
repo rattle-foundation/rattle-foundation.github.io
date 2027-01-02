@@ -1,10 +1,13 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving stack v0.1.0 (.)
+summary: src/main.rt:41: `impl-Stack-push`: the proof did not show that an index is in bounds.
+help: a `requires` may need to say that the index is below `length xs.now`. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `impl-Stack-push` has goals that its tactic doesn't prove
   --> src/main.rt:26:5
    |
 26 |     pub fn push(&mut self, x: u32) -> bool
    |     ^
+    values at this goal: in `impl-Stack-push` (src/main.rt:41), "the index into `self-cells` is in bounds" does not follow. x = 0, self.old = [2, 3, 4, 5, 6, 7, 8, 9], then fields_of-self.len = 8, fields_of-self.cells = [2, 3, 4, 5, 6, 7, 8, 9], usize::BITS = 32 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
       this-call : ThisCall
       args : { self : MutValue Stack-Value; x : ℕ; }
       target : Target
@@ -15,6 +18,15 @@ error: `impl-Stack-push` has goals that its tactic doesn't prove
       invariant_of-self : Stack-invariant-Stack-as-written fields_of-self.cells fields_of-self.len
       if-len-gt8 : { is : fields_of-self.len ≤ 8; }
     goal in_bounds-self-cells, line 41 : fields_of-self.len < 8
+      -- all that is known holds, and the goal fails, at self.old = [2, 3, 4, 5, 6, 7, 8, 9], x = 0, fields_of-self.len = 8, fields_of-self.cells = [2, 3, 4, 5, 6, 7, 8, 9], usize::BITS = 32
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `known.fields_of-self.len` = `8`, `known.target.pointer_size` = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `known.args.self.old` = `std.List.◌∷◌ 2 (std.List.◌∷◌ 3 (std.List.◌∷◌ 4 (std.List.◌∷◌ 5 (std.List.◌∷◌ 6 (std.List.◌∷◌ 7 (std.List.◌∷◌ 8 (std.List.◌∷◌ 9 std.List.[])))))))`
+      -- `known.fields_of-self.cells` = `std.List.◌∷◌ 2 (std.List.◌∷◌ 3 (std.List.◌∷◌ 4 (std.List.◌∷◌ 5 (std.List.◌∷◌ 6 (std.List.◌∷◌ 7 (std.List.◌∷◌ 8 (std.List.◌∷◌ 9 std.List.[])))))))`
+      -- `known.args.x` = `0`, `RattleLanguage.Target.word_bytes known.target` = `4`, `Prim.Native.Nat.◌^◌ 256 (RattleLanguage.Target.word_bytes known.target)` = `4294967296`
+      -- `RattleSpecs.ThisTarget.usize_bits` = `32`, `Prim.Native.Nat.◌^◌ 2 RattleSpecs.ThisTarget.usize_bits` = `4294967296`, `Rattle.stack.crate.private.Stack-make-Stack {𝓁} known.fields_of-self.cells known.fields_of-self.len`
+      -- = `std.List.◌∷◌ 2 (std.List.◌∷◌ 3 (std.List.◌∷◌ 4 (std.List.◌∷◌ 5 (std.List.◌∷◌ 6 (std.List.◌∷◌ 7 (std.List.◌∷◌ 8 (std.List.◌∷◌ 9 std.List.[])))))))`
+      -- `native.List.length known.fields_of-self.cells` = `8`, and 1 more terms: the hypotheses hold, and the goal fails, since `RattleTyping.Proofs.Citations.Less {𝓁} known.fields_of-self.len 8`
+      -- does not hold
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -25,6 +37,12 @@ error: `impl-Stack-push` has goals that its tactic doesn't prove
       impl-Stack-push-in_bounds-self-cells known = grind_qf
 
 found 1 error
-error: the theorem of `stack` failed, so nothing is proved
+help: a goal that starts `overflow_` or `in_bounds-` asks you to show that this sum, product or index stays in range: bound the arguments in a `requires`, or put `#![dialect(Rust)]` at the top of src/main.rt, where no proof of them is asked (they panic at run time, as they do in every build that is not `--unchecked`)
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:41  impl-Stack-push-in_bounds-self-cells : fields_of-self.len < 8
+      fails at self.old = [2, 3, 4, 5, 6, 7, 8, 9], x = 0, fields_of-self.len = 8, fields_of-self.cells = [2, 3, 4, 5, 6, 7, 8, 9], usize::BITS = 32
+help: a `usize` may have 32 bits here (see `usize::BITS = 32` above). If this program is only for 64-bit Linux, `#![targets("x86_64-linux")]` at the top of the crate's root file says so, and then only 64 bits are asked
+error: the proof of `stack` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 5.2
+seconds 2.9

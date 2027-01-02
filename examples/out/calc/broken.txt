@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving calc v0.1.0 (.)
+summary: src/main.rt:79: `times`: the proof did not show that an `ensures` holds.
+help: the code or the `ensures` may be wrong, or a loop's invariant too weak. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `times` has goals that its tactic doesn't prove
   --> src/main.rt:63:1
    |
@@ -78,6 +80,31 @@ error: `times` has goals that its tactic doesn't prove
       times-returns known = grind_qf
 
 found 1 error
-error: the theorem of `calc` failed, so nothing is proved
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:79  times-returns : ⟦value result ≡ value (specs.mul x y)⟧ where x = args.x, y = args.y, result = after-if-is_num.value
+help: to answer `times-returns` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.calc.crate.needs use times-returns-goal
+  -- known.this-call : ThisCall
+  -- known.args : { x : Expr-Value; y : Expr-Value; }
+  -- known.is_num : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.x; }, k = 0, result = is_num.r...
+  -- known.after-if-is_num : { value : Expr-Value; x-is_full : Bool; y-is_full : Bool; branch :
+  -- | inl way
+  --   after-if-is_num-2 : { branch :
+  --   | inl way
+  --     if-is_num : { is : is_num.result ≡ true; }
+  --   | inr way
+  --     if-is_num : { is : is_num.result ≡ false; }
+  --     is_num-else-is_num : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ (e.now ≡ specs.num k)⟧ where e = { now = args.y; }, k = 0, result ...
+  --     if-is_num-else-is_num : { is : is_num-else-is_num.result ≡ true; }
+  -- and 50 more lines, above
+  -- to show: ⟦value result ≡ value (specs.mul x y)⟧ where x = args.x, y = args.y, result = after-if-is_num.value
+  pub times-returns {𝓁} : times-returns-goal {𝓁}
+  times-returns known = grind_qf
+error: the proof of `calc` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 5.0
+seconds 2.4

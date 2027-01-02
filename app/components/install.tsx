@@ -177,7 +177,9 @@ export function Install() {
       <p className="install-line">
         <a href={`${site.repo}/releases/tag/${site.tag}`}>{site.release}</a>
         <span>early, not audited</span>
-        <span data-only="windows">proofs need Linux</span>
+        <span data-only="windows">
+          <Link to="/install/#windows">proofs need a kit</Link>
+        </span>
         <span data-only="macos">
           <Link to="/install/#mac">the Mac compiler is a preview, without proofs</Link>
         </span>

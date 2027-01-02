@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving sumlist v0.1.0 (.)
+summary: src/main.rt:10: `sum`: the proof did not show that a `+` stays in range.
+help: a `requires` may need to bound the values. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `sum` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
@@ -30,6 +32,30 @@ error: `sum` has goals that its tactic doesn't prove
       sum-overflow_add-sum known = grind_qf
 
 found 1 error
-error: the theorem of `sumlist` failed, so nothing is proved
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:10  sum-overflow_add-sum : (loop-x.sum + in-Some.field-0.now) < (2 ^ 64)
+help: to answer `sum-overflow_add-sum` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.sumlist.crate.needs use sum-overflow_add-sum-goal
+  -- known.this-call : ThisCall
+  -- known.args : { items : slice-RefSlice-Value ℕ; }
+  -- known.target : Target
+  -- known.target-width : address_space target ≡ 2 ^ usize_bits
+  -- known.ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.ite...
+  -- known.into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.items, result = into_iter...
+  -- known.loop-x : { sum : ℕ; x-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most lo...
+  -- known.ranges-loop-x : { sum : loop-x.sum < (2 ^ 64); }
+  -- known.borrow-next : { new : slice-iter-Iter-Value ℕ; }
+  -- known.next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-x.x-i...
+  -- known.in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
+  -- known.ranges-x : { x : in-Some.field-0.now < (2 ^ 32); }
+  -- to show: (loop-x.sum + in-Some.field-0.now) < (2 ^ 64)
+  pub sum-overflow_add-sum {𝓁} : sum-overflow_add-sum-goal {𝓁}
+  sum-overflow_add-sum known = grind_qf
+error: the proof of `sumlist` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.2
+seconds 2.5

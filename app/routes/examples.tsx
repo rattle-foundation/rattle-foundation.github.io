@@ -33,7 +33,8 @@ export default function Examples() {
       <p className="source">
         Every page begins with the commands that make the program’s package, and then lists its files. With the{' '}
         <Link to="/install/">download</Link> alone, <code>cargo-rattle prove</code> checks it on Linux, and the proof times on these
-        pages are from that command. On Windows, <code>cargo-rattle run</code> works and <code>prove</code> needs Linux, or WSL. A
+        pages are from that command. On Windows, <code>cargo-rattle run</code> works, and <code>prove</code> needs the{' '}
+        <Link to="/install/#windows">proof kit</Link>. A
         proof says that the code keeps its contract. Each page names what the contract leaves out. Every <code>main</code> that
         prints is marked <code>#[unconfined]</code>, which means that no contract speaks for it.
       </p>

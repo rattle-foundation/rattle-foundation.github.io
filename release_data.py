@@ -70,6 +70,8 @@ def main(tag, name, date, folder):
     for line in (folder / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         h, n = line.split(None, 1)
         sums[n.strip().lstrip("*")] = h
+    # The Windows proof kit is an add-on that install.ps1 reads from SHA256SUMS: no artifact of the site.
+    sums.pop("rattle-x86_64-windows-prove.zip", None)
     version = tag.removeprefix("v")
     out = []
     names = ["rattle-x86_64-linux", "rattle-x86_64-windows", "antt-x86_64-linux", "antt-x86_64-windows"]

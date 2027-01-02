@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving sorting v0.1.0 (.)
+summary: src/main.rt:15: `sort`: the proof did not show that the invariant of loop `j` still holds after a turn.
+help: the invariant may be too weak or wrong. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `sort` has goals that its tactic doesn't prove
  --> src/main.rt:6:1
   |
@@ -57,6 +59,32 @@ error: `sort` has goals that its tactic doesn't prove
       sort-loop-j-preserved known = grind_qf
 
 found 1 error
-error: the theorem of `sorting` failed, so nothing is proved
+open: 2 goals not proved (each is above, with the facts that it may use):
+  src/main.rt:15  sort-loop-j-preserved : sort.loop-j { this-call = this-call; args = args; xs = { old = set (set loop-j.xs (loop-j.j - 1) element-xs-2.value) loop-j.j element-xs.value; new...
+  src/main.rt:13  sort-loop-i-preserved : sort.loop-i { this-call = this-call; args = args; xs = { old = loop-j.xs; new = args.xs.new; }; i = i.result; xs-initial = args.xs; i-initial = 1; ...
+help: to answer `sort-loop-j-preserved` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.sorting.crate.needs use sort-loop-j-preserved-goal
+  -- known.this-call : ThisCall
+  -- known.args : { xs : slice-MutSlice-Value ℕ; }
+  -- known.target : Target
+  -- known.target-width : address_space target ≡ 2 ^ usize_bits
+  -- known.ranges : { xs-last_length : length args.xs.new ≡ length args.xs.old; xs-length : (2 * (length args.xs.old)) < (address_space target); xs-item...
+  -- known.loop-i : { xs : List ℕ; i : ℕ; xs-keeps_length : length loop-i.xs ≡ length args.xs.old; invariant : sort.loop-i { this-call = this-call; args...
+  -- known.ranges-loop-i : { xs-length; xs-items; i : loop-i.i < (address_space target); }
+  -- known.len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = loop-i.xs; }, result = len.result; }; range : len.res...
+  -- known.loop-i-test : { is : loop-i.i < len.result; }
+  -- known.loop-j : { xs : List ℕ; j : ℕ; xs-keeps_length : length loop-j.xs ≡ length loop-i.xs; invariant : sort.loop-j { this-call = this-call; args =...
+  -- known.ranges-loop-j : { xs-length; xs-items; j : loop-j.j < (address_space target); }
+  -- known.if-j-gt0 : { is : 0 < loop-j.j; }
+  -- and 7 more lines, above
+  -- to show: sort.loop-j { this-call = this-call; args = args; xs = { old = set (set loop-j.xs (loop-j.j - 1) element-xs-2.value) loop-j.j element-xs.value; new...
+  pub sort-loop-j-preserved {𝓁} : sort-loop-j-preserved-goal {𝓁}
+  sort-loop-j-preserved known = grind_qf
+error: the proof of `sorting` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.8
+seconds 3.2

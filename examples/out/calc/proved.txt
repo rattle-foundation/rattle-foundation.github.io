@@ -1,15 +1,18 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving calc v0.1.0 (.)
      Proving the program `calc` as a whole
-      Proved `calc` (5 steps, 5.5s)
+      Proved `calc` (5 steps, 3.9s) for x86_64-linux
         Made the proved program target/prove/bin/calc
-note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+note: this proof is for no features (another feature set is another program).
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (`requires`, `ensures`, and specs/ if there is one), and nothing about whether they say enough: read them.
+note: 1 `#[unconfined]` function and 1 function without a contract of its own; `cargo rattle status` lists them
 exit 0
-seconds 8.1
+seconds 4.1
 ---run
 13 13
 ---status
 calc v0.1.0
+proof target: x86_64-linux
 
 calc (program, 1 file): proved
   covered by the verdict of `calc`
@@ -22,4 +25,5 @@ calc (program, 1 file): proved
   no-contract  calc::main  src/main.rt:100  (unconfined)
 
 5 proved, 0 proved up to assumptions, 0 unproved, 2 with no contract, 0 foreign
-every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+foreign functions are found here by reading the source, which can miss some; `cargo rattle prove` asks the compiler
+every proof rests on the compiler, the proof checker and the standard library's contracts (https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/THREAT_MODEL.md)

@@ -82,6 +82,8 @@ if (site.try !== false) {
 // release.json is what the installers believe: it has to fit site.toml, the pages and the scripts.
 const release = JSON.parse(text('release.json'));
 if (text(`releases/${release.tag}.json`) !== text('release.json')) errors.push('releases/TAG.json is not release.json');
+const current = JSON.parse(text('releases.json')).releases.find((r) => r.tag === release.tag);
+if (current?.artifacts.some((a) => a.product === 'rattle' && a.os === 'macos') !== 'macos_file' in release) errors.push('release.json: macos_file and the Mac compiler of the release differ');
 if (release.tag !== site.tag || release.name !== site.release) errors.push('release.json: tag or name differs from site.toml');
 if (!release.repo?.startsWith('https://github.com/') || release.sums_file !== 'SHA256SUMS') errors.push('release.json: repo or sums_file');
 for (const [os, ext, size] of [['linux', ['.tar.gz', '.tar.xz'], site.linux_size], ['windows', ['.zip'], site.windows_size]]) {

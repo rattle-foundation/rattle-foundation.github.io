@@ -1,10 +1,14 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving inbounds v0.1.0 (.)
+summary: src/main.rt:14: `last`: the proof did not show that a `-` stays in range.
+help: a `requires` such as `b ≤ a` may be missing. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `last` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
 5 | pub fn last(items: &[u32]) -> Option<u32>
   | ^
+    values at this goal: in `last` (src/main.rt:14), "`-` stays in range" does not follow. len.result = 0, usize::BITS = 32 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
+    values at this goal: in `last` (src/main.rt:14), "the index into `items` is in bounds" does not follow. items.now = [], then len.result = 0, usize::BITS = 32 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
       this-call : ThisCall
       args : { items : slice-RefSlice-Value ℕ; }
       target : Target
@@ -12,7 +16,18 @@ error: `last` has goals that its tactic doesn't prove
       ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; }
       len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
     goal overflow_sub-len, line 14 : 1 ≤ len.result
+      -- all that is known holds, and the goal fails, at len.result = 0, usize::BITS = 32
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `known.len.result` = `0`, `known.target.pointer_size` = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `RattleLanguage.Target.word_bytes known.target` = `4`, `Prim.Native.Nat.◌^◌ 256 (RattleLanguage.Target.word_bytes known.target)`
+      -- = `4294967296`, `RattleSpecs.ThisTarget.usize_bits` = `32`, `Prim.Native.Nat.◌^◌ 2 RattleSpecs.ThisTarget.usize_bits` = `4294967296`, `RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.args.items.now`
+      -- = `0`: the hypotheses hold, and the goal fails, since `Prim.Native.Nat.◌≤◌ 1 known.len.result` does not hold
     goal in_bounds-items, line 14 : (len.result - 1) < (length args.items.now)
+      -- all that is known holds, and the goal fails, at items.now = [], len.result = 0, usize::BITS = 32
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.args.items.now` = `0`, `Prim.Native.Nat.◌-◌ known.len.result 1` = `0`, `known.len.result` = `0`, `known.args.items.now`
+      -- = `std.List.[]`, `known.target.pointer_size` = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `RattleLanguage.Target.word_bytes known.target` = `4`, `Prim.Native.Nat.◌^◌ 256 (RattleLanguage.Target.word_bytes known.target)`
+      -- = `4294967296`, `RattleSpecs.ThisTarget.usize_bits` = `32`, `Prim.Native.Nat.◌^◌ 2 RattleSpecs.ThisTarget.usize_bits` = `4294967296`: the hypotheses hold, and the goal fails, since `RattleTyping.Proofs.Citations.Less {𝓁} (Prim.Native.Nat.◌-◌ known.len.result 1) (RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.args.items.now)`
+      -- does not hold
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -23,6 +38,14 @@ error: `last` has goals that its tactic doesn't prove
       last-overflow_sub-len known = grind_qf
 
 found 1 error
-error: the theorem of `inbounds` failed, so nothing is proved
+help: a goal that starts `overflow_` or `in_bounds-` asks you to show that this sum, product or index stays in range: bound the arguments in a `requires`, or put `#![dialect(Rust)]` at the top of src/main.rt, where no proof of them is asked (they panic at run time, as they do in every build that is not `--unchecked`)
+open: 2 goals not proved (each is above, with the facts that it may use):
+  src/main.rt:14  last-overflow_sub-len : 1 ≤ len.result
+      fails at len.result = 0, usize::BITS = 32
+  src/main.rt:14  last-in_bounds-items : (len.result - 1) < (length args.items.now)
+      fails at items.now = [], len.result = 0, usize::BITS = 32
+help: a `usize` may have 32 bits here (see `usize::BITS = 32` above). If this program is only for 64-bit Linux, `#![targets("x86_64-linux")]` at the top of the crate's root file says so, and then only 64 bits are asked
+error: the proof of `inbounds` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.5
+seconds 2.4

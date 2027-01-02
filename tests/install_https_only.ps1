@@ -26,6 +26,7 @@ try {
     } else {
         $openssl = (Get-Command openssl.exe -ErrorAction SilentlyContinue).Source
         if (-not $openssl) { $openssl = Join-Path $env:ProgramFiles 'Git\usr\bin\openssl.exe' }
+        if (-not (Test-Path -LiteralPath $openssl)) { throw 'no openssl.exe: put it on PATH, or give -Cert and -Key' }
         $keep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         & $openssl req -x509 -newkey rsa:2048 -nodes -keyout "$w\key.pem" -out "$w\cert.pem" -days 1 -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 2>&1 | Out-Null
         $ErrorActionPreference = $keep

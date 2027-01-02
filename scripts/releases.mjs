@@ -73,8 +73,10 @@ export function longDate(iso) {
 // What install.sh and install.ps1 read. One "key": value per line, so that a shell can read it with sed.
 export function releaseJson(rel, repo) {
   const data = { schema: 1, tag: rel.tag, name: rel.name, released: longDate(rel.date), repo, sums_file: 'SHA256SUMS' };
-  for (const os of ['linux', 'windows']) {
+  // macos_* only where the release has a Mac compiler: install.sh says "no download for the Mac yet" without them.
+  for (const os of ['linux', 'windows', 'macos']) {
     const a = rel.artifacts.find((x) => x.product === 'rattle' && x.os === os);
+    if (!a && os === 'macos') continue;
     Object.assign(data, { [`${os}_file`]: a.file, [`${os}_bytes`]: a.bytes, [`${os}_sha256`]: a.sha256, [`${os}_unpacked_bytes`]: a.unpacked_bytes });
   }
   return `{\n${Object.entries(data).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n}\n`;

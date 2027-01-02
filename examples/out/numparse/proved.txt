@@ -1,11 +1,13 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving numparse v0.1.0 (.)
      Proving the program `numparse` as a whole
-      Proved `numparse` (5 steps, 4.7s)
+      Proved `numparse` (5 steps, 3.6s) for x86_64-linux
         Made the proved program target/prove/bin/numparse
-note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+note: this proof is for no features (another feature set is another program).
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (`requires`, `ensures`, and specs/ if there is one), and nothing about whether they say enough: read them.
+note: 1 `#[unconfined]` function; `cargo rattle status` lists it
 exit 0
-seconds 6.9
+seconds 3.8
 ---run
 Some(2026)
 Some(4294967295)
@@ -14,6 +16,7 @@ None
 None
 ---status
 numparse v0.1.0
+proof target: x86_64-linux
 
 numparse (program, 1 file): proved
   covered by the verdict of `numparse`
@@ -21,4 +24,5 @@ numparse (program, 1 file): proved
   no-contract  numparse::main  src/main.rt:26  (unconfined)
 
 1 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
-every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+foreign functions are found here by reading the source, which can miss some; `cargo rattle prove` asks the compiler
+every proof rests on the compiler, the proof checker and the standard library's contracts (https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/THREAT_MODEL.md)

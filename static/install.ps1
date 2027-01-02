@@ -5,6 +5,7 @@
 # With options (Windows PowerShell 5.1 and PowerShell 7):
 #
 #   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Version v0.1.0
+#   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Prove
 #   & ([scriptblock]::Create((irm https://rattlefoundation.org/install.ps1))) -Uninstall
 #
 # What it does: it reads which release is current from SITE/release.json, downloads that
@@ -16,7 +17,8 @@
 # that holds release.json), RATTLE_DOWNLOAD_BASE (the folder that holds one folder per tag).
 #
 # The whole script is one function that is called in the last line, so a download that is cut
-# short runs nothing. It never calls exit, so it cannot close your window.
+# short runs nothing. Read from the site (irm | iex) it never calls exit, so it cannot close your window; a failure
+# sets $LASTEXITCODE to 1. Run as a file (powershell -File install.ps1) a failure ends it with status 1.
 
 function Install-Rattle {
     [CmdletBinding()]
@@ -24,6 +26,7 @@ function Install-Rattle {
         [string]$Version = '',
         [switch]$Uninstall,
         [switch]$NoModifyPath,
+        [switch]$Prove,
         [switch]$Help
     )
 
@@ -34,6 +37,9 @@ function Install-Rattle {
     function Say([string]$m) { Write-Host $m }
 
     function Stop-Install([string]$m) { throw [System.InvalidOperationException]$m }
+
+    # $PSCommandPath is the file that holds this function: none where the text was piped to iex.
+    function Set-Failed { $global:LASTEXITCODE = 1; if ($PSCommandPath) { exit 1 } }
 
     # For an https address the redirects are followed here, one at a time, the same way in Windows PowerShell 5.1
     # and in PowerShell 7. RATTLE_SITE and RATTLE_DOWNLOAD_BASE, which you set yourself, can name other places.
@@ -97,12 +103,101 @@ function Install-Rattle {
         return ('{0:N0} MB' -f [math]::Ceiling($b / 1e6))
     }
 
+    # For the message when an archive does not unpack, which a full disk is the likeliest cause of.
+    function Get-Room([string]$dir) {
+        try {
+            $root = [System.IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $dir).ProviderPath)
+            return (' {0} are free on {1}' -f (Get-Human (New-Object System.IO.DriveInfo($root)).AvailableFreeSpace), $root)
+        } catch { return '' }
+    }
+
     function Get-Sum([string]$sums, [string]$file) {
         foreach ($line in ($sums -split "`n")) {
             $p = $line.Trim() -split '\s+', 2
             if ($p.Count -eq 2 -and $p[1].TrimStart('*') -eq $file) { return $p[0].ToLower() }
         }
         return ''
+    }
+
+    function Get-Archive([string]$url, [string]$zip, [string]$want, [string]$sumsHash, [string]$undone) {
+        $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
+        if ($curl) {
+            # curl writes its progress to stderr. Where the caller redirects stderr (2>&1 in Windows PowerShell 5.1),
+            # each of those lines becomes an error record, and 'Stop' would end the install on the first one.
+            # So the native call runs under 'Continue', and only its exit status counts.
+            $flags = @('-fL', '--retry', '3', '-o', $zip)
+            if ("$url" -like 'https://*') { $flags = @('--proto', '=https', '--proto-redir', '=https') + $flags }
+            $quiet = [Console]::IsErrorRedirected -or [Console]::IsOutputRedirected
+            $keep = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try {
+                if ($quiet) { $said = & $curl.Source @flags -sS $url 2>&1 }
+                else { & $curl.Source @flags -# $url }
+                $code = $LASTEXITCODE
+            } finally { $ErrorActionPreference = $keep }
+            if ($code -ne 0) {
+                $why = if ($said) { (($said | ForEach-Object { "$_" }) -join ' ').Trim() } else { "curl exit $code" }
+                Stop-Install "the download failed ($why). $undone"
+            }
+        } else {
+            try { Save-File $url $zip } catch { Stop-Install "the download failed. $undone" }
+        }
+
+        $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
+        if ($got -ne $want -or $got -ne $sumsHash) {
+            Write-Host 'error: the checksum of the download is wrong, so nothing was unpacked.'
+            Write-Host "error:   downloaded: $got"
+            Write-Host "error:   expected:   $want"
+            Stop-Install $undone
+        }
+    }
+
+    # The proof kit: the separate archive beside the package, unpacked as the folder prove of the installed version.
+    function Add-ProofKit([string]$dest, [string]$tag, $rel, [string]$dl, [string]$versions) {
+        $file = 'rattle-x86_64-windows-prove.zip'
+        $undone = 'Rattle is installed, without the proof kit.'
+        if (Test-Path -LiteralPath (Join-Path $dest 'prove\KIT.json')) { Say 'The proof kit is already there.'; return }
+        try { $sums = Get-Text "$dl/$tag/SHA256SUMS" } catch { Stop-Install "could not read $dl/$tag/SHA256SUMS. $undone" }
+        $sumsHash = Get-Sum $sums $file
+        if ($sumsHash -cnotmatch '^[0-9a-f]{64}$') { Stop-Install "SHA256SUMS of $tag does not list $file, so this release has no proof kit for Windows. $undone" }
+        $want = if ($rel -and $rel.windows_prove_sha256) { ([string]$rel.windows_prove_sha256).ToLower() } else { $sumsHash }
+        if ($want -ne $sumsHash) { Stop-Install "the checksum of $file differs between the site and the release. $undone" }
+        $bytes = if ($rel -and $rel.windows_prove_bytes) { [double]$rel.windows_prove_bytes } else { 6.04e8 }
+        $unpacked = if ($rel -and $rel.windows_prove_unpacked_bytes) { [double]$rel.windows_prove_unpacked_bytes } else { 3.3e9 }
+        Say ("The proof kit: {0} to download, {1} unpacked." -f (Get-Human $bytes), (Get-Human $unpacked))
+        try {
+            $root = [System.IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $versions).ProviderPath)
+            $free = (New-Object System.IO.DriveInfo($root)).AvailableFreeSpace
+            if ($free -lt $bytes + $unpacked) {
+                Stop-Install ("not enough free disk on {0} for the proof kit: {1} are needed, {2} are free. {3}" -f $root, (Get-Human ($bytes + $unpacked)), (Get-Human $free), $undone)
+            }
+        } catch [System.InvalidOperationException] { throw } catch { }
+        $tmp = Join-Path $versions ".tmp-$PID"
+        try {
+            if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+            New-Item -ItemType Directory -Path $tmp | Out-Null
+            $zip = Join-Path $tmp $file
+            Get-Archive "$dl/$tag/$file" $zip $want $sumsHash $undone
+            Say 'Checksum ok. Unpacking (about 11,000 files)'
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $x = Join-Path $tmp 'x'
+            try { [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $x) } catch { Stop-Install "the archive could not be unpacked (is the disk full?$(Get-Room $tmp)). $undone" }
+            Remove-Item -LiteralPath $zip -Force
+            if (-not (Test-Path -LiteralPath (Join-Path $x 'prove\KIT.json'))) { Stop-Install "the archive does not hold prove\KIT.json. $undone" }
+            $of = Join-Path $x 'VERSION-prove'
+            $have = Join-Path $dest 'VERSION'
+            if ((Test-Path -LiteralPath $of) -and (Test-Path -LiteralPath $have)) {
+                if (((Get-Content -LiteralPath $of) -join "`n") -ne ((Get-Content -LiteralPath $have) -join "`n")) {
+                    Stop-Install "the proof kit is of another build than the installed compiler. $undone"
+                }
+                Move-Item -LiteralPath $of -Destination (Join-Path $dest 'VERSION-prove') -Force
+            }
+            Remove-Item -LiteralPath (Join-Path $dest 'prove') -Recurse -Force -ErrorAction SilentlyContinue
+            Move-Item -LiteralPath (Join-Path $x 'prove') -Destination (Join-Path $dest 'prove')
+        } finally {
+            if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+        Say "The proof kit is in $(Join-Path $dest 'prove')"
     }
 
     function Get-UserPath {
@@ -149,6 +244,8 @@ function Install-Rattle {
             Say 'Options:'
             Say '  -Version TAG     Install this release (for example v0.1.0). A version that'
             Say '                   is already installed is switched to, without a download.'
+            Say '  -Prove           Also install the proof kit, for cargo rattle prove: another 604 MB to'
+            Say '                   download and 3.3 GB on disk. It proves the program for x86-64 Linux.'
             Say '  -NoModifyPath    Leave your PATH alone and print the line to add.'
             Say '  -Uninstall       Remove what this installer put in ~\.rattle, and its PATH entry.'
             Say '  -Help            This text.'
@@ -167,14 +264,14 @@ function Install-Rattle {
             Say "  curl -fsSL $site/install.sh | sh"
             Say 'This script does not install Rattle on a Mac, so nothing was installed.'
             Say "A preview of the compiler, without proofs, is on the install page: $site/install/#mac"
-            $global:LASTEXITCODE = 1
+            Set-Failed
             return
         }
         $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
         if ($arch -ne 'AMD64') {
             Say "Rattle for Windows needs an x86-64 processor. This one is $arch, so nothing was installed."
             Say 'What works there today: the proof checker AnTT, built from source.'
-            $global:LASTEXITCODE = 1
+            Set-Failed
             return
         }
 
@@ -332,42 +429,13 @@ function Install-Rattle {
 
                 $size = if ($bytes -gt 0) { Get-Human $bytes } else { 'size unknown' }
                 Say "Downloading Rattle $name ($tag), $size"
-                $curl = Get-Command curl.exe -ErrorAction SilentlyContinue
-                if ($curl) {
-                    # curl writes its progress to stderr. Where the caller redirects stderr (2>&1 in Windows PowerShell 5.1),
-                    # each of those lines becomes an error record, and 'Stop' would end the install on the first one.
-                    # So the native call runs under 'Continue', and only its exit status counts.
-                    $flags = @('-fL', '--retry', '3', '-o', $zip)
-                    if ("$dl" -like 'https://*') { $flags = @('--proto', '=https', '--proto-redir', '=https') + $flags }
-                    $quiet = [Console]::IsErrorRedirected -or [Console]::IsOutputRedirected
-                    $keep = $ErrorActionPreference
-                    $ErrorActionPreference = 'Continue'
-                    try {
-                        if ($quiet) { $said = & $curl.Source @flags -sS "$dl/$tag/$file" 2>&1 }
-                        else { & $curl.Source @flags -# "$dl/$tag/$file" }
-                        $code = $LASTEXITCODE
-                    } finally { $ErrorActionPreference = $keep }
-                    if ($code -ne 0) {
-                        $why = if ($said) { (($said | ForEach-Object { "$_" }) -join ' ').Trim() } else { "curl exit $code" }
-                        Stop-Install "the download failed ($why). Nothing was installed."
-                    }
-                } else {
-                    try { Save-File "$dl/$tag/$file" $zip } catch { Stop-Install 'the download failed. Nothing was installed.' }
-                }
-
-                $got = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
-                if ($got -ne $want -or $got -ne $sumsHash) {
-                    Write-Host 'error: the checksum of the download is wrong, so nothing was unpacked.'
-                    Write-Host "error:   downloaded: $got"
-                    Write-Host "error:   expected:   $want"
-                    Stop-Install 'Nothing was installed.'
-                }
+                Get-Archive "$dl/$tag/$file" $zip $want $sumsHash 'Nothing was installed.'
                 Say 'Checksum ok.'
 
                 Say 'Unpacking'
                 Add-Type -AssemblyName System.IO.Compression.FileSystem
                 $x = Join-Path $tmp 'x'
-                try { [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $x) } catch { Stop-Install 'the archive could not be unpacked. Nothing was installed.' }
+                try { [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $x) } catch { Stop-Install "the archive could not be unpacked (is the disk full?$(Get-Room $tmp)). Nothing was installed." }
                 Remove-Item -LiteralPath $zip -Force
                 $top = $x
                 $kids = @(Get-ChildItem -LiteralPath $x -Force)
@@ -381,7 +449,9 @@ function Install-Rattle {
         }
 
         Remove-Junction $current
-        New-Item -ItemType Junction -Path $current -Target $dest | Out-Null
+        # Windows PowerShell 5.1 reads [ and ] in a junction's target as a pattern; PowerShell 7 takes them as they are.
+        $target = if ($PSVersionTable.PSEdition -eq 'Core') { $dest } else { [WildcardPattern]::Escape($dest) }
+        New-Item -ItemType Junction -Path $current -Target $target | Out-Null
 
         $addedPath = $false
         $onPath = Test-OnPath (Get-UserPath) $current
@@ -409,6 +479,9 @@ function Install-Rattle {
             Say "Kept $old. To go back:  & ([scriptblock]::Create((irm $site/install.ps1))) -Version $old"
         }
         Say "To remove everything:  & ([scriptblock]::Create((irm $site/install.ps1))) -Uninstall"
+
+        # Last: Rattle is installed and on the PATH by now, whatever becomes of the kit.
+        if ($Prove) { Add-ProofKit $dest $tag $rel $dl $versions }
     } catch {
         $m = $_.Exception.Message
         if (-not $m) { $m = "$_" }
@@ -419,7 +492,7 @@ function Install-Rattle {
             if ($ours -and (Test-Path -LiteralPath $ours) -and @(Get-ChildItem -LiteralPath $rh -Force).Count -eq 1) { Remove-Item -LiteralPath $ours -Force; Remove-Item -LiteralPath $rh -Force }
         } catch { }
         Write-Host "error: $m"
-        $global:LASTEXITCODE = 1
+        Set-Failed
     }
 }
 

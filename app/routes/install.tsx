@@ -46,7 +46,7 @@ export default function Install() {
       lede="Run one line. It downloads the current release, checks it, and puts it in your home folder. It needs no administrator rights, and it sends nothing anywhere."
     >
       <p className="small center">
-        {site.release} is early, nobody has audited it, and it has known holes. Use it only on code that you trust.{' '}
+        Rattle {site.release} is early, nobody has audited it, and it has known holes. Use it only on code that you trust.{' '}
         <a href={`${site.repo}/blob/${site.tag}/docs/promises.md`}>What Rattle 0.1 promises</a>
       </p>
 
@@ -68,7 +68,7 @@ export default function Install() {
         </p>
         <p>
           A bare container, such as <code>ubuntu:24.04</code>, has neither <code>curl</code> nor <code>python3</code>: run{' '}
-          <code>apt-get install -y curl ca-certificates python3</code> first. Ubuntu 22.04 has Python 3.10: run{' '}
+          <code>apt-get update && apt-get install -y curl ca-certificates python3</code> first. Ubuntu 22.04 has Python 3.10: run{' '}
           <code>sudo apt install python3.11</code> first. The script finds it, leaves your <code>python3</code> as it is, and starts{' '}
           <code>cargo-rattle</code> with 3.11.
         </p>
@@ -103,8 +103,12 @@ export default function Install() {
       <Command>{windows.command}</Command>
       <p>
         In PowerShell 5.1 or 7, on x86-64. You need Python 3.11 or newer. The download is {site.windows_size}. Windows support is a preview.
-        Programs compile and run there, but nothing can be proved yet: <code>cargo-rattle prove</code> needs Linux.
+        Programs compile and run there. To prove them, add the proof kit, a separate download of 0.6 GB, 3.3 GB unpacked. It proves the
+        program for x86-64 Linux, not the <code>.exe</code>. This line installs Rattle with the kit:
       </p>
+      <pre className="wrap" tabIndex={0}>
+        <code>{`& ([scriptblock]::Create((irm ${site.url}/install.ps1))) -Prove`}</code>
+      </pre>
       <details>
         <summary>WSL, Scoop, and the warning from Windows</summary>
         <p>
@@ -115,7 +119,7 @@ export default function Install() {
           In WSL, take the Linux package: a contributor builds programs and the compiler itself there. The install script and a
           proof haven’t been tried in WSL yet.
         </p>
-        <p>The programs aren’t signed, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
+        <p>The programs carry no publisher certificate, so Windows may warn you when you start one. Choose “More info”, then “Run anyway”.</p>
         <p>Or with <a href="https://scoop.sh">Scoop</a>. If your Python is from Scoop too, the install prints one more line to run:</p>
         <pre tabIndex={0}>
           <code>{'scoop bucket add rattle https://github.com/rattle-foundation/scoop-bucket\nscoop install rattle'}</code>
@@ -147,9 +151,16 @@ export default function Install() {
 
       <h2 id="mac">Mac</h2>
       <p>
-        A preview of the compiler runs on Apple silicon with macOS 15 or newer. Programs build and run, and no proof covers them. The
-        script above does not install it: <a href={`${download}/rattle-aarch64-macos.tar.gz`}>download the package</a> and read{' '}
-        <a href={`${site.repo}/blob/${site.tag}/rattle/docs/macos.md`}>Rattle on macOS</a>. For proofs, use Linux, for example in a VM.
+        A preview of the compiler runs on Apple silicon with macOS 15 or newer, with Python 3.11 or newer. <code>cargo rattle new</code>,{' '}
+        <code>add</code>, <code>check</code>, <code>watch</code>, <code>build</code>, <code>run</code> and <code>test</code> work. Nothing
+        is proved on a Mac: <code>cargo rattle prove</code> refuses there. To prove your code, use x86-64 Linux, for example in a VM. That
+        proof is about the program built for Linux.
+      </p>
+      <p>
+        The same line as on Linux installs it: <code>{`curl -fsSL ${site.url}/install.sh | sh`}</code>. You can also{' '}
+        <a href={`${download}/rattle-aarch64-macos.tar.gz`}>download the package</a>. It is not signed by Apple and not notarized.{' '}
+        <code>test --release</code>, <code>contracts</code>, <code>try</code>, <code>fuzz</code> and building a library on its own don’t
+        work there yet. Read <a href={`${site.repo}/blob/${site.tag}/rattle/docs/macos.md`}>Rattle on macOS</a>.
       </p>
       <p>
         The proof checker AnTT comes on its own, for Apple silicon and macOS 11 or newer. It was tested with macOS 15. With{' '}
@@ -162,7 +173,7 @@ export default function Install() {
           <code>{`curl -LO ${download}/antt-aarch64-macos.tar.gz\ntar xzf antt-aarch64-macos.tar.gz\n./antt-aarch64-macos/antt --version`}</code>
         </pre>
         <p>
-          Nothing is signed by a developer yet, so macOS may refuse a copy that a browser downloaded. The README in the package says
+          The programs carry no publisher certificate, so macOS may refuse a copy that a browser downloaded. The README in the package says
           what to do then.
         </p>
       </details>
@@ -190,7 +201,15 @@ export default function Install() {
           <code>sha256sum --check --ignore-missing SHA256SUMS</code>
         </pre>
         <p>
-          Nothing is signed. The checksums show that you have the file that was published, not who made it. The script compares the
+          GitHub signs an attestation over this release’s tag, commit and uploaded files. It is not a publisher certificate, so Windows
+          and macOS may still warn. To check it, sign in to <a href="https://cli.github.com">GitHub’s command line tool</a> and run:
+        </p>
+        <pre className="wrap" tabIndex={0}>
+          <code>{`gh release verify ${site.tag} -R rattle-foundation/rattle\ngh release verify-asset ${site.tag} FILE -R rattle-foundation/rattle`}</code>
+        </pre>
+        <p>
+          Put the name of the file you downloaded in place of <code>FILE</code>. The install scripts don’t check the attestation. The
+          checksums show that you have the file that was published, not who made it. The script compares the
           same checksum with a second copy that this site keeps, <a href="/release.json">release.json</a>, so that one changed file
           isn’t enough to fool it.
         </p>
@@ -203,7 +222,8 @@ export default function Install() {
       </pre>
       <p>
         <code>--no-modify-path</code> leaves your startup files alone, and <code>--help</code> lists the rest. On Windows the same
-        options are <code>-Version</code>, <code>-Uninstall</code>, <code>-NoModifyPath</code> and <code>-Help</code>:
+        options are <code>-Version</code>, <code>-Uninstall</code>, <code>-NoModifyPath</code> and <code>-Help</code>, and{' '}
+        <code>-Prove</code> adds the proof kit:
       </p>
       <pre className="wrap" tabIndex={0}>
         <code>{`& ([scriptblock]::Create((irm ${site.url}/install.ps1))) -Uninstall`}</code>

@@ -1,0 +1,128 @@
+{
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "name": "0.1.0",
+  "date": "2027-01-02",
+  "artifacts": [
+    {
+      "product": "rattle",
+      "os": "linux",
+      "arch": "x86_64",
+      "file": "rattle-x86_64-linux.tar.xz",
+      "archive": "tar.xz",
+      "bytes": 318568356,
+      "unpacked_bytes": 3551609710,
+      "sha256": "0c0d88eb9463ae985c1b6c8ad1cec70fd7b8b2e40870dc09d3365bae72830979",
+      "sha512": "2355307d7901a9c32e7576f446160e3f0f4da23d7f8ff73df51d6d4704b01f7450df6f1d73b351627e9bcb1fc1403a1f4f8112a2b99ff84c4ea0d6ebc8f9fca4",
+      "folder": "rattle-x86_64-linux",
+      "bin": {
+        "rattle": "rattle",
+        "cargo-rattle": "cargo-rattle",
+        "antt": "antt",
+        "antt-core": "antt-core"
+      },
+      "can_prove": true,
+      "needs": [
+        "avx2",
+        "python>=3.11"
+      ]
+    },
+    {
+      "product": "rattle",
+      "os": "windows",
+      "arch": "x86_64",
+      "file": "rattle-x86_64-windows.zip",
+      "archive": "zip",
+      "bytes": 67137491,
+      "unpacked_bytes": 188975654,
+      "sha256": "26348b36f04c4e8ec72796c6b397df39e5bcbba1fd865ba8336111136dce4976",
+      "sha512": "5007fc3d707a69d0002ad398f31bf59961f83398a58b3fe50e225e985c4fcc7eaaa0c6f1638efd64bd89722cf9e1cb5778119a1f542b10bbc2496c49ee422f98",
+      "folder": "rattle-x86_64-windows",
+      "bin": {
+        "rattle": "rattle.exe",
+        "cargo-rattle": "cargo-rattle.exe"
+      },
+      "can_prove": false,
+      "needs": [
+        "python>=3.11"
+      ]
+    },
+    {
+      "product": "antt",
+      "os": "linux",
+      "arch": "x86_64",
+      "file": "antt-x86_64-linux.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 28456307,
+      "unpacked_bytes": 70457336,
+      "sha256": "61c6bf672b8d5e88edff3c714bc178afe1390c851e3ee866f36c464affe41b07",
+      "sha512": "d9a94d71af0eb1df0d8746a0c886990d1083b881bcdb21c118da284d52483b136848dbb3eb0add23f837a70032bf21132c3ec7ad1bed644976c519061fc2d545",
+      "folder": "antt-x86_64-linux",
+      "bin": {
+        "antt": "antt",
+        "antt-core": "antt-core"
+      },
+      "can_prove": false,
+      "needs": []
+    },
+    {
+      "product": "antt",
+      "os": "windows",
+      "arch": "x86_64",
+      "file": "antt-x86_64-windows.zip",
+      "archive": "zip",
+      "bytes": 29090198,
+      "unpacked_bytes": 71884777,
+      "sha256": "a624e0fe880e8e686e4619a6e9a96471a8440bc62e29da9c2e5b905b64f12a1f",
+      "sha512": "3717e8adf0019881c69e8d65963c0fc28ddd00813b0934360ad15cb96d03c19e0c6af747df984cb47173f663d39a1cf8409e9eb5216fd7d81eb5502d96ef8a55",
+      "folder": "antt-x86_64-windows",
+      "bin": {
+        "antt": "antt.exe",
+        "antt-core": "antt-core.exe"
+      },
+      "can_prove": false,
+      "needs": []
+    },
+    {
+      "product": "antt",
+      "os": "macos",
+      "arch": "aarch64",
+      "file": "antt-aarch64-macos.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 25441620,
+      "unpacked_bytes": 56753311,
+      "sha256": "4c609dabdb7285c0c41faa7b3c023d98e9c35eac4b6edecdd44403b117fe60b5",
+      "sha512": "ac70cbe0a0451c8956396aaccb0a2e731b1fae1259ba92ab4d7069d8da22a2e278f0ea3645d20ad0ec6ed7f4c277616c01a343d260ff4911cda63249bb24e012",
+      "folder": "antt-aarch64-macos",
+      "bin": {
+        "antt": "antt",
+        "antt-core": "antt-core"
+      },
+      "can_prove": false,
+      "needs": [
+        "macos>=11"
+      ]
+    },
+    {
+      "product": "rattle",
+      "os": "macos",
+      "arch": "aarch64",
+      "file": "rattle-aarch64-macos.tar.gz",
+      "archive": "tar.gz",
+      "bytes": 41329936,
+      "unpacked_bytes": 130858255,
+      "sha256": "910bd90717a671d224ca6ebcf6640cdac11eb0cd5ba691d1f0ffa7c11e49353c",
+      "sha512": "061e805f1ae72d5bf6cfdce4e1bdb6e08cc6f2a78c2f23b5ac62765758a2f1b59df8fb3b7b17100cf26949a749884f3aec1acf795e874b53e68e5131837b2bee",
+      "folder": "rattle-aarch64-macos",
+      "bin": {
+        "rattle": "rattle",
+        "cargo-rattle": "cargo-rattle"
+      },
+      "can_prove": false,
+      "needs": [
+        "macos>=15",
+        "python>=3.11"
+      ]
+    }
+  ]
+}

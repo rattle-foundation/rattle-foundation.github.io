@@ -1,5 +1,7 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving rle v0.1.0 (.)
+summary: src/main.rt:10: `encode`: the proof did not show that the invariant of loop `b` still holds after a turn.
+help: the invariant may be too weak or wrong. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `encode` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
@@ -63,6 +65,32 @@ error: `encode` has goals that its tactic doesn't prove
       encode-loop-b-preserved known = grind_qf
 
 found 1 error
-error: the theorem of `rle` failed, so nothing is proved
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:10  encode-loop-b-preserved : encode.loop-b { this-call = this-call; args = args; input = args.input; runs = after-match-pop.runs; b-iterator = borrow-next.new; runs-initial = n...
+help: the library's rule set `pushes` knows the laws of what a `Vec` holds after `push` and `pop`. To try it, the line in proofs/Lib.antt is: pub from Rattle.core.specs.Lemmas.Loops use pushes as default_tactic
+help: to answer `encode-loop-b-preserved` by hand, if it is true, paste this at the end of proofs/Lib.antt. `grind_qf` is a first try and may fail:
+  -- these two lines go at the top of the file, once:
+  from RattleGenerated.Prelude use ThisTarget
+  mod proofs ⦃this_target : ThisTarget⦄ where
+
+  from Rattle.rle.crate.needs use encode-loop-b-preserved-goal
+  -- known.this-call : ThisCall
+  -- known.args : { input : slice-RefSlice-Value ℕ; }
+  -- known.target : Target
+  -- known.target-width : address_space target ≡ 2 ^ usize_bits
+  -- known.ranges : { input-length : (2 * (length args.input.now)) < (address_space target); input-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.inpu...
+  -- known.new-runs : { result : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-...
+  -- known.into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.input, result = into_iter...
+  -- known.loop-b : { runs : vec-Vec-Value (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value; b-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice...
+  -- known.ranges-loop-b : { runs-facts : vec-Vec-facts (TupleOf (cons ℕ (cons ℕ nil))) alloc-Global-Value target (λ item. BothFacts (item.0 < (2 ^ 8)) ...
+  -- known.borrow-next : { new : slice-iter-Iter-Value ℕ; }
+  -- known.next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-b.b-i...
+  -- known.in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
+  -- and 33 more lines, above
+  -- to show: encode.loop-b { this-call = this-call; args = args; input = args.input; runs = after-match-pop.runs; b-iterator = borrow-next.new; runs-initial = n...
+  pub encode-loop-b-preserved {𝓁} : encode-loop-b-preserved-goal {𝓁}
+  encode-loop-b-preserved known = grind_qf
+error: the proof of `rle` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.9
+seconds 2.8

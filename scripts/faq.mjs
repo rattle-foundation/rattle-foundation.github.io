@@ -22,14 +22,14 @@ export const faq = (site) => [
     id: 'windows',
     question: 'Does Rattle run on Windows?',
     answer: [
-      'Yes, as a preview. Programs build and run on Windows with an x86-64 processor. Proving them needs Linux for now. [Install Rattle on Windows](/install/#windows).',
+      'Yes, as a preview. Programs build and run on Windows with an x86-64 processor. Proving them needs the proof kit, a separate download of 0.6 GB, and the proof is about the program built for x86-64 Linux. [Install Rattle on Windows](/install/#windows).',
     ],
   },
   {
     id: 'mac',
     question: 'Does Rattle run on a Mac?',
     answer: [
-      `Yes, as a preview. A preview of the compiler runs on Apple silicon with macOS 15 or newer: it builds and runs programs, and no proof covers them. [Rattle on a Mac](/install/#mac).`,
+      `Yes, as a preview. A preview of the compiler runs on Apple silicon with macOS 15 or newer: it builds, runs and tests programs. Nothing is proved there: to prove your code, use x86-64 Linux. [Rattle on a Mac](/install/#mac).`,
     ],
   },
   {
@@ -51,7 +51,7 @@ export const faq = (site) => [
     id: 'production',
     question: 'Is Rattle ready for production?',
     answer: [
-      `Not for anything critical. ${site.release} is a stable release for trying Rattle on real projects. Nobody has audited it, and it has known holes. Use it only on code that you trust. [What Rattle 0.1 promises](${site.repo}/blob/${site.tag}/docs/promises.md) says what you can count on, and [what a proof guarantees](/proofs/) how far you can rely on one.`,
+      `Not for anything critical. Rattle ${site.release} is a stable release for trying Rattle on real projects. Nobody has audited it, and it has known holes. Use it only on code that you trust. [What Rattle 0.1 promises](${site.repo}/blob/${site.tag}/docs/promises.md) says what you can count on, and [what a proof guarantees](/proofs/) how far you can rely on one.`,
     ],
   },
   {

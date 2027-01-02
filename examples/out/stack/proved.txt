@@ -1,17 +1,20 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving stack v0.1.0 (.)
      Proving the program `stack` as a whole
-      Proved `stack` (5 steps, 5.2s)
+      Proved `stack` (5 steps, 4.2s) for x86_64-linux
         Made the proved program target/prove/bin/stack
-note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+note: this proof is for no features (another feature set is another program).
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (`requires`, `ensures`, and specs/ if there is one), and nothing about whether they say enough: read them.
+note: 1 `#[unconfined]` function; `cargo rattle status` lists it
 exit 0
-seconds 8.2
+seconds 4.3
 ---run
 Some(5)
 Some(3)
 None
 ---status
 stack v0.1.0
+proof target: x86_64-linux
 
 stack (program, 1 file): proved
   covered by the verdict of `stack`
@@ -21,4 +24,5 @@ stack (program, 1 file): proved
   no-contract  stack::main  src/main.rt:71  (unconfined)
 
 3 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
-every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+foreign functions are found here by reading the source, which can miss some; `cargo rattle prove` asks the compiler
+every proof rests on the compiler, the proof checker and the standard library's contracts (https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/THREAT_MODEL.md)

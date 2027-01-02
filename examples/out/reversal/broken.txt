@@ -1,10 +1,14 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving reversal v0.1.0 (.)
+summary: src/main.rt:11: `reverse`: the proof did not show that a `-` stays in range.
+help: a `requires` such as `b ≤ a` may be missing. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `reverse` has goals that its tactic doesn't prove
  --> src/main.rt:5:1
   |
 5 | pub fn reverse(items: &mut [u32])
   | ^
+    values at this goal: in `reverse` (src/main.rt:11), "`-` stays in range" does not follow. now.i = 0, then len-n.result = 0, usize::BITS = 32 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
+    values at this goal: in `reverse` (src/main.rt:12), "the index into `items` is in bounds" does not follow. now.i = 0, now.items = [], then j.result = 0, len-n.result = 0, usize::BITS = 32 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
     given loop-i : reverse-loop-i → Type κ
     given loop-i-measure : reverse-loop-i-measure → ℕ
       -- reverse-loop-i is { this-call : ThisCall; args : { items : slice-MutSlice-Value ℕ; }; items : slice-MutSlice-Value ℕ; items-initial : slice-MutSlice-Value ℕ; n : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
@@ -19,8 +23,20 @@ error: `reverse` has goals that its tactic doesn't prove
       ranges-loop-i : { items-length; items-items; i : loop-i.i < (address_space target); }
       loop-i-test : { is : loop-i.i < ((len-n.result / 2) + 1); }
     goal overflow_sub-j, line 11 : 1 ≤ len-n.result
+      -- all that is known holds, and the goal fails, at now.i = 0, len-n.result = 0, usize::BITS = 32
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `known.len-n.result` = `0`, `known.target.pointer_size` = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `known.loop-i.i` = `0`, `RattleLanguage.Target.word_bytes known.target` = `4`, `Prim.Native.Nat.◌^◌ 256 (RattleLanguage.Target.word_bytes known.target)`
+      -- = `4294967296`, `RattleSpecs.ThisTarget.usize_bits` = `32`, `Prim.Native.Nat.◌^◌ 2 RattleSpecs.ThisTarget.usize_bits` = `4294967296`, `Prim.Native.Nat.◌/◌ known.len-n.result 2` = `0`, `Prim.Native.Nat.◌%◌ known.len-n.result 2` = `0`, `RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.loop-i.items`
+      -- = `0`, `RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.args.items.old` = `0`
+      -- and 3 more terms: the hypotheses hold, and the goal fails, since `Prim.Native.Nat.◌≤◌ 1 known.len-n.result` does not hold
       j : { result : ℕ; is : j.result ≡ (len-n.result - 1) - loop-i.i; range : j.result < (address_space target); }
     goal in_bounds-items, line 12 : loop-i.i < (length loop-i.items)
+      -- all that is known holds, and the goal fails, at now.i = 0, now.items = [], j.result = 0, len-n.result = 0, usize::BITS = 32
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.loop-i.items` = `0`, `known.loop-i.i` = `0`, `known.loop-i.items` = `std.List.[]`, `known.target.pointer_size`
+      -- = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `known.j.result` = `0`, `known.len-n.result` = `0`, `RattleLanguage.Target.word_bytes known.target` = `4`, `Prim.Native.Nat.◌^◌ 256 (RattleLanguage.Target.word_bytes known.target)`
+      -- = `4294967296`, `RattleSpecs.ThisTarget.usize_bits` = `32`, `Prim.Native.Nat.◌^◌ 2 RattleSpecs.ThisTarget.usize_bits` = `4294967296`, `Prim.Native.Nat.◌-◌ known.len-n.result 1` = `0`, and 7 more terms: the hypotheses hold, and the goal fails, since `RattleTyping.Proofs.Citations.Less {𝓁} known.loop-i.i (RattleTyping.Ranges.length_in {𝓁} Prim.Native.Nat.ℕ known.loop-i.items)`
+      -- does not hold
       element-items : { value : ℕ; is : get_elem? loop-i.items loop-i.i ≡ Some element-items.value; }
       ranges-held : { held : element-items.value < (2 ^ 32); }
       element-items-2 : { value : ℕ; is : get_elem? loop-i.items j.result ≡ Some element-items-2.value; }
@@ -38,6 +54,14 @@ error: `reverse` has goals that its tactic doesn't prove
       reverse-overflow_sub-j known = grind_qf
 
 found 1 error
-error: the theorem of `reversal` failed, so nothing is proved
+open: 3 goals not proved (each is above, with the facts that it may use):
+  src/main.rt:11  reverse-overflow_sub-j : 1 ≤ len-n.result
+      fails at now.i = 0, len-n.result = 0, usize::BITS = 32
+  src/main.rt:12  reverse-in_bounds-items : loop-i.i < (length loop-i.items)
+      fails at now.i = 0, now.items = [], j.result = 0, len-n.result = 0, usize::BITS = 32
+  src/main.rt:10  reverse-loop-i-preserved : reverse.loop-i { this-call = this-call; args = args; items = { old = set (set loop-i.items loop-i.i element-items-2.value) j.result element-items.v...
+help: a `usize` may have 32 bits here (see `usize::BITS = 32` above). If this program is only for 64-bit Linux, `#![targets("x86_64-linux")]` at the top of the crate's root file says so, and then only 64 bits are asked
+error: the proof of `reversal` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.3
+seconds 2.8

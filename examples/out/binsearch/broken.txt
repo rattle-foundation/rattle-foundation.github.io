@@ -1,10 +1,13 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving binsearch v0.1.0 (.)
+summary: src/main.rt:20: `search`: the proof did not show that the measure of loop `low` gets smaller.
+help: the measure may be wrong. See https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/FIRST-PROOF.md#the-summary-line
 error: `search` has goals that its tactic doesn't prove
  --> src/main.rt:6:1
   |
 6 | pub fn search(items: &[u32], key: u32)
   | ^
+    values at this goal: in `search` (src/main.rt:20), "the measure of loop `low` goes down" does not follow. key = 1, now.high = 1, now.low = 0, then if-items-key.high = 1, if-items-key.low = 0, len-high.result = 1, mid.result = 0, element-items.value = 0 fit everything that is known here. Either the code is wrong there, or an invariant or a `requires` is missing.
     given loop-low : search-loop-low → Type κ
     given loop-low-measure : search-loop-low-measure → ℕ
       -- search-loop-low is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; key : ℕ; }; items : slice-RefSlice-Value ℕ; key : ℕ; low : ℕ; low-initial : ℕ; high : ℕ; high-initial : ℕ; target : Target; }
@@ -38,6 +41,12 @@ error: `search` has goals that its tactic doesn't prove
       }
       ranges-if-items-key : { high; low; }
     goal loop-low-smaller, line 20 : (search.loop-low-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; low = if-items-key.low; high = if-items-key.high; }) < (search.loop-low-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; low = loop-low.low; high = loop-low.high; })
+      -- all that is known holds, and the goal fails, at key = 1, now.high = 1, now.low = 0, if-items-key.high = 1, if-items-key.low = 0, len-high.result = 1, mid.result = 0, element-items.value = 0
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- Take `Prim.Native.Nat.◌-◌ known.loop-low.high known.loop-low.low` = `1`, `Prim.Native.Nat.◌-◌ known.if-items-key.high known.if-items-key.low` = `1`, `known.loop-low.high` = `1`
+      -- `known.loop-low.low` = `0`, `known.if-items-key.high` = `1`, `known.if-items-key.low` = `0`, `known.target.pointer_size` = `RattleLanguage.Target.bits32`, `this_target.target.pointer_size` = `RattleLanguage.Target.bits32`, `known.args.key` = `1`, `known.len-high.result` = `1`, `known.mid.result` = `0`, `known.element-items.value` = `0`, and 8 more terms: the hypotheses hold, and the goal fails,
+      -- since `RattleTyping.Proofs.Citations.Less {𝓁} (Prim.Native.Nat.◌-◌ known.if-items-key.high known.if-items-key.low) (Prim.Native.Nat.◌-◌ known.loop-low.high known.loop-low.low)`
+      -- does not hold
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
@@ -48,6 +57,10 @@ error: `search` has goals that its tactic doesn't prove
       search-loop-low-smaller known = grind_qf
 
 found 1 error
-error: the theorem of `binsearch` failed, so nothing is proved
+open: 1 goal not proved (each is above, with the facts that it may use):
+  src/main.rt:20  search-loop-low-smaller : (search.loop-low-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; low = if-items-key.low; high...
+      fails at key = 1, now.high = 1, now.low = 0, if-items-key.high = 1, if-items-key.low = 0, len-high.result = 1, mid.result = 0, element-items.value = 0
+error: the proof of `binsearch` failed, so nothing is proved
+help: change the code, its contract or proofs/, then run `cargo rattle prove` again
 exit 101
-seconds 4.3
+seconds 2.7

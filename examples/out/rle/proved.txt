@@ -1,16 +1,19 @@
     Checking the proof kit of /pkg/rattle-x86_64-linux
      Proving rle v0.1.0 (.)
      Proving the program `rle` as a whole
-      Proved `rle` (5 steps, 5.4s)
+      Proved `rle` (5 steps, 3.9s) for x86_64-linux
         Made the proved program target/prove/bin/rle
-note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (specs/), and nothing about whether they say enough: read them.
+note: this proof is for no features (another feature set is another program).
+note: this rests on this compiler's own checker, which is not itself verified, and on the logic and the standard library's proofs, which are taken from the proof kit, which was checked when it was made. It says that the code meets its contracts (`requires`, `ensures`, and specs/ if there is one), and nothing about whether they say enough: read them.
+note: 1 `#[unconfined]` function; `cargo rattle status` lists it
 exit 0
-seconds 8.4
+seconds 4.0
 ---run
 [(97, 3), (98, 1), (99, 2), (100, 4)]
 true
 ---status
 rle v0.1.0
+proof target: x86_64-linux
 
 rle (program, 1 file): proved
   covered by the verdict of `rle`
@@ -20,4 +23,5 @@ rle (program, 1 file): proved
   no-contract  rle::main  src/main.rt:51  (unconfined)
 
 3 proved, 0 proved up to assumptions, 0 unproved, 1 with no contract, 0 foreign
-every proof rests on the compiler, the proof checker and the standard library's contracts (rattle/docs/THREAT_MODEL.md)
+foreign functions are found here by reading the source, which can miss some; `cargo rattle prove` asks the compiler
+every proof rests on the compiler, the proof checker and the standard library's contracts (https://github.com/rattle-foundation/rattle/blob/main/rattle/docs/THREAT_MODEL.md)

@@ -58,6 +58,8 @@ jobs:
         shell: cmd
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install_python.ps1 static\install.ps1
         shell: cmd
+      - run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\install_exit_status.ps1 static\install.ps1
+        shell: cmd
 
   publish:
     if: github.ref == 'refs/heads/main'
