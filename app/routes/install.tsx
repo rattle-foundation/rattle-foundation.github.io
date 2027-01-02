@@ -201,6 +201,12 @@ export default function Install() {
           <code>sha256sum --check --ignore-missing SHA256SUMS</code>
         </pre>
         <p>
+          On Windows, in PowerShell. It prints <code>True</code> if the file is the published one:
+        </p>
+        <pre tabIndex={0}>
+          <code>{`$sum = (Select-String '${site.windows_file}$' SHA256SUMS).Line.Split(' ')[0]\n(Get-FileHash ${site.windows_file}).Hash -eq $sum`}</code>
+        </pre>
+        <p>
           GitHub signs an attestation over this release’s tag, commit and uploaded files. It is not a publisher certificate, so Windows
           and macOS may still warn. To check it, sign in to <a href="https://cli.github.com">GitHub’s command line tool</a> and run:
         </p>
