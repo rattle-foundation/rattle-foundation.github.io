@@ -12,10 +12,10 @@ export function pageMeta(path: string, title: string, description: string) {
     { property: 'og:title', content: title },
     { property: 'og:description', content: description },
     { property: 'og:url', content: url },
-    { property: 'og:image', content: `${site.url}/social.png` },
+    { property: 'og:image', content: `${site.url}/social-2.png` },
     { property: 'og:image:width', content: '1200' },
     { property: 'og:image:height', content: '630' },
-    { property: 'og:image:alt', content: 'Rattle. Write it like Rust. Prove that it works.' },
+    { property: 'og:image:alt', content: 'Proved. Rattle: write it like Rust, prove that it works.' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ];
 }
