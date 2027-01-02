@@ -46,7 +46,7 @@ export default function Home() {
           <a className="button" href="https://docs.rattlefoundation.org/">Read the docs</a>
           <p className="install-line">
             <a href={`${site.repo}/releases/tag/${site.tag}`}>{site.release}</a>
-            <span>early research, not audited</span>
+            <span>early, not audited</span>
           </p>
         </div>
       </div>

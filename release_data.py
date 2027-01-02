@@ -55,7 +55,7 @@ def artifact(path):
     if product == "rattle" and os_ == "linux":
         needs.insert(0, "avx2")
     if os_ == "macos":
-        needs.insert(0, "macos>=11")
+        needs.insert(0, "macos>=15" if product == "rattle" else "macos>=11")
     return {
         "product": product, "os": os_, "arch": arch, "file": path.name, "archive": archive,
         "bytes": path.stat().st_size, "unpacked_bytes": sum(s for _, s, _ in files),
@@ -74,6 +74,7 @@ def main(tag, name, date, folder):
     out = []
     names = ["rattle-x86_64-linux", "rattle-x86_64-windows", "antt-x86_64-linux", "antt-x86_64-windows"]
     names += [f for f in ["antt-aarch64-macos"] if f"{f}.tar.gz" in sums]
+    names += [f for f in ["rattle-aarch64-macos"] if f"{f}.tar.gz" in sums]
     assert len(sums) == len(names), f"SHA256SUMS lists {sorted(sums)}"
     for f in names:
         path = next(p for p in folder.iterdir() if p.name.startswith(f + "."))

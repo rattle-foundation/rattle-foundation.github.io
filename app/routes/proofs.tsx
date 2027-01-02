@@ -15,13 +15,16 @@ export default function Proofs() {
       title="What does a proof guarantee?"
       lede={<>If the trusted parts below are correct, every run of a proved program has no undefined behavior, for any input and any order of its threads, and it keeps the contract of <code>main</code>. If the contract says that it never panics, it never panics.</>}
     >
-      <p>A proof reaches all the way to the machine code. This holds on Linux with an x86-64 processor, for programs without foreign code.</p>
+      <p>
+        A proof reaches the machine code on Linux with an x86-64 processor, for programs without foreign code. It is about the executable
+        that <code>cargo-rattle prove</code> writes, not one that <code>cargo-rattle build</code> or <code>run</code> makes from the same source.
+      </p>
       <h2>From your code to the processor</h2>
       <div className="scroll" tabIndex={0}>
         <table>
           <thead><tr><th scope="col">Step</th><th scope="col">Is it proved?</th></tr></thead>
           <tbody>
-            <tr><td>Your code and its contract, read into the compiler’s own form (MIR)</td><td>No. It is trusted, and tested.</td></tr>
+            <tr><td>Your code and its contract, read into the compiler’s own form (MIR)</td><td>No. It is trusted and tested, and it is known to compile some programs wrongly.</td></tr>
             <tr><td>MIR to x86-64 machine code, with optimizations</td><td>Yes.</td></tr>
             <tr><td>Machine code on the processor and Linux</td><td>No. The model of both is tested against real ones.</td></tr>
           </tbody>
@@ -37,9 +40,9 @@ export default function Proofs() {
       </ul>
       <h2>Known holes</h2>
       <p>
-        Rattle is a research preview. Nobody has audited it, and it has holes that are known and written down.{' '}
-        <a href={`${site.repo}/blob/${site.tag}/rattle/docs/THREAT_MODEL.md`}>The threat model</a> lists what is trusted and every
-        hole that the project knows of. If you find another one, please <a href={`${site.repo}/security/advisories/new`}>report it privately</a>.
+        Rattle 0.1 is early. Nobody has audited it, and it is not ready for anything critical.{' '}
+        <a href={`${site.repo}/blob/${site.tag}/rattle/docs/THREAT_MODEL.md`}>The threat model</a> lists what is trusted and known
+        holes. It may not list all of them. If you find one, please <a href={`${site.repo}/security/advisories/new`}>report it privately</a>.
       </p>
     </Doc>
   );

@@ -46,7 +46,7 @@ Installs Rattle for your user, with no root. It keeps every version it installed
   curl -fsSL https://rattlefoundation.org/install.sh | sh -s -- [OPTIONS]
 
 Options:
-  --version TAG      Install this release (for example v0.1.0-preview.1). A version
+  --version TAG      Install this release (for example v0.1.0). A version
                      that is already installed is switched to, without a download.
   --no-modify-path   Leave your shell's startup files alone and print the line to add.
   --uninstall        Remove what this installer put in ~/.rattle, and its lines in
@@ -358,9 +358,8 @@ check_system() {
     case $os in
         Linux) ;;
         Darwin)
-            say "Rattle has no download for the Mac yet, so nothing was installed."
-            say "What works there today: the proof checker AnTT, on Apple silicon: $SITE/install/"
-            say "The Mac port is issue 192: $REPO_DEFAULT/issues/192"
+            say "This script does not install Rattle on a Mac, so nothing was installed."
+            say "A preview of the compiler, without proofs, is on the install page: $SITE/install/#mac"
             exit 1 ;;
         MINGW*|MSYS*|CYGWIN*)
             say "This is a Windows shell. Open PowerShell and run:"
@@ -390,7 +389,7 @@ main() {
     version="" uninstall=0 modify_path=1
     while [ $# -gt 0 ]; do
         case $1 in
-            --version) [ $# -ge 2 ] || die "--version needs a name, for example --version v0.1.0-preview.1"
+            --version) [ $# -ge 2 ] || die "--version needs a name, for example --version v0.1.0"
                        version=$2; shift 2 ;;
             --version=*) version=${1#--version=}; shift ;;
             --uninstall) uninstall=1; shift ;;

@@ -22,21 +22,21 @@ export const faq = (site) => [
     id: 'windows',
     question: 'Does Rattle run on Windows?',
     answer: [
-      'Yes. Programs build and run on Windows with an x86-64 processor. Proving them needs Linux for now. [Install Rattle on Windows](/install/#windows).',
+      'Yes, as a preview. Programs build and run on Windows with an x86-64 processor. Proving them needs Linux for now. [Install Rattle on Windows](/install/#windows).',
     ],
   },
   {
     id: 'mac',
     question: 'Does Rattle run on a Mac?',
     answer: [
-      `Not as a download yet. The compiler for Apple silicon is being built inside this project, and [issue 787](${site.repo}/issues/787) says what is left. The proof checker AnTT has [a package for the Mac](/install/#mac) already.`,
+      `Yes, as a preview. A preview of the compiler runs on Apple silicon with macOS 15 or newer: it builds and runs programs, and no proof covers them. [Rattle on a Mac](/install/#mac).`,
     ],
   },
   {
     id: 'anthropic',
     question: 'How does this project differ from Anthropic’s Rattle?',
     answer: [
-      'It continues the same language, with releases you can download. Anthropic published the source once, for Linux, and takes no changes. This project publishes compilers for Linux and Windows, mends faults, adds libraries and tools, and takes contributions from anyone.',
+      'It continues the same language, with releases you can download. Anthropic published the source once, for Linux, and takes no changes. This project publishes compilers for Linux and Windows and a preview for the Mac, mends faults, adds libraries and tools, and takes contributions from anyone.',
       'Anthropic neither runs nor endorses it.',
     ],
   },
@@ -51,7 +51,7 @@ export const faq = (site) => [
     id: 'production',
     question: 'Is Rattle ready for production?',
     answer: [
-      `Not yet. ${site.release} is an early release that nobody has audited, and it has known holes. Use it on code that you trust. [What a proof guarantees](/proofs/) says how far you can rely on one.`,
+      `Not for anything critical. ${site.release} is a stable release for trying Rattle on real projects. Nobody has audited it, and it has known holes. Use it only on code that you trust. [What Rattle 0.1 promises](${site.repo}/blob/${site.tag}/docs/promises.md) says what you can count on, and [what a proof guarantees](/proofs/) how far you can rely on one.`,
     ],
   },
   {

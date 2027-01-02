@@ -233,7 +233,7 @@ function makeStep(name) {
   }
   text += refers && ref ? ` The package has to be called <code>${name}</code>, because the code says <code>${ref}</code>.` : ` Call it <code>${name}</code> to get the output below.`;
   if (!own.includes('proofs/Lib.antt')) text += ' Leave the <code>proofs/Lib.antt</code> that <code>new</code> wrote as it is.';
-  return `<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>${commands.join('\n')}</code></pre>\n<p>${text}</p>\n<p>On Windows, <code>cargo-rattle run</code> works, and <code>cargo-rattle prove</code> needs Linux, or WSL.</p>`;
+  return `<h2>Make the package</h2>\n<pre class="plain" tabindex="0"><code>${commands.join('\n')}</code></pre>\n<p>${text}</p>\n<p>On Windows, <code>cargo-rattle run</code> works, and <code>cargo-rattle prove</code> needs Linux.</p>`;
 }
 
 function body(name, meta, source) {
